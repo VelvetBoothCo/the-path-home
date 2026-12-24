@@ -27,7 +27,7 @@ export function pointPicker(host: HTMLElement) {
     note.textContent = feel(sign * n);
   }
   kind.append(...kinds); row.append(...pts); host.append(kind, row, note); show();
-  return { get: () => sign * n, set(p: number) { sign = p < 0 ? -1 : 1; n = Math.min(5, Math.abs(p) || 3); show(); } };
+  return { goodOnly(on: boolean) { kind.hidden = on; if (on) { sign = 1; show(); } }, get: () => sign * n, set(p: number) { sign = p < 0 ? -1 : 1; n = Math.min(5, Math.abs(p) || 3); show(); } };
 }
 export function areaPicker(host: HTMLElement) {
   let v: Area = 'health';

@@ -33,6 +33,8 @@ export async function reload() {
   const before = app.state, { state } = await storage.load();
   if (app.state === before) { app.state = saved = state; app.onChange(); }
 }
+/** Swaps in a whole restored state, without celebrating levels already earned. */
+export function replace(next: State) { app.state = next; void flush(); app.onChange(); }
 export function change(next: State) {
   if (!app.ready || next === app.state) return;
   const prev = app.state;

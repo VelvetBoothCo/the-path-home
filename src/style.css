@@ -1,12 +1,12 @@
-/* Pixelify Sans draws 5 like S and 2 like 8, so every number uses Press Start 2P instead */
-@font-face{font-family:"Path Numbers";src:url("@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2");font-weight:400 600;unicode-range:U+2B,U+30-39,U+2212;size-adjust:72%;font-display:swap}
+/* Pixelify Sans draws 5 like S, 2 like 8 and B like G, so numbers and capital B use Press Start 2P instead */
+@font-face{font-family:"Path Numbers";src:url("@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2");font-weight:400 600;unicode-range:U+2B,U+42,U+30-39,U+2212;size-adjust:72%;font-display:swap}
 :root{color-scheme:light dark;
  --paper:light-dark(#fff8e7,#1d2036);--box:light-dark(#fffdf6,#282c48);--ink:light-dark(#2b2230,#f5efe0);--mute:light-dark(#5d5262,#bdb8cc);
  --edge:light-dark(#2b2230,#8d8bb0);--track:light-dark(#e2d8c4,#3d4163);--shade:light-dark(#c9bda6,#15172a);
  --go:light-dark(#2d6b34,#93dd8a);--gobg:light-dark(#2f7a3a,#8fd987);--goink:light-dark(#fff,#132013);--off:light-dark(#a02f4b,#ffa3b8);--offbg:light-dark(#fde3e6,#4a2c42);--gold:#ffd84d}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body,button,.nes-btn,label{cursor:auto}button,.nes-btn{cursor:pointer}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.4 "Path Numbers","Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+body{font-variant-ligatures:none;margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.4 "Path Numbers","Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.score,.badge{font-family:"Press Start 2P",monospace;font-weight:400;margin:0}
 h2{font-size:15px;line-height:1.5;margin:32px 0 14px}p{margin:0}
 input,textarea,button{font:inherit;color:inherit}label,.lab{display:block;font-weight:600;margin:18px 0 8px}.lab{margin-top:14px}
@@ -62,6 +62,19 @@ nav button{flex:1;max-width:130px;min-height:56px;border:0;background:none;color
 #toast span{padding:8px 10px 8px 0}#toast button{border:0;background:none;min-height:44px;padding:0 12px;color:var(--gold);font-weight:600;text-decoration:underline}
 dialog{border:4px solid var(--edge);background:var(--box);color:var(--ink);padding:20px 16px;width:min(440px,calc(100% - 28px));max-height:calc(100% - 24px);overflow:auto}dialog::backdrop{background:#0b0d1fb3}dialog h2{margin:0 0 14px}.acts{display:flex;flex-wrap:wrap;margin-top:12px}.acts .is-success{flex:1}
 #up{text-align:center}
+/* board */
+.col h3 small{margin-left:auto;font-size:15px;white-space:nowrap}#seg{margin:22px 0 14px}.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 -8px}.flow .col{padding:8px 4px}
+.drop{min-height:90px}.card{background:var(--box);border:3px solid var(--k,var(--edge));margin:0 2px 10px;padding:3px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card .txt{display:block;width:100%;min-height:44px;background:none;border:0;text-align:left;padding:5px;font-size:17px;line-height:1.2;overflow-wrap:break-word;hyphens:auto}.card .txt b{display:block;font-weight:600;margin-top:3px}.card .txt em{display:table;font-style:normal;font-size:15px;font-weight:600;padding:0 6px;margin-bottom:4px;background:var(--k,var(--edge));color:var(--box)}
+.card .nes-btn{width:calc(100% - 8px);padding:4px;font-size:17px}.is-done .txt{color:var(--mute)}.sortable-ghost{opacity:.35}#board+.hint{margin-top:16px}
+/* look back */
+.bars{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;height:170px}.bars button{position:relative;border:0;background:none;padding:0}.bars i{position:absolute;left:10%;right:10%;background:var(--go)}.bars i.neg{background:var(--off)}.bars em{position:absolute;bottom:0;left:-3px;right:-3px;font-style:normal;font-size:14px;color:var(--mute)}
+.src{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin-bottom:14px;font-weight:600}.src .bar{grid-column:1/-1}
+.past{display:block;width:calc(100% - 8px);text-align:left;margin-bottom:14px;padding:12px;font-weight:400}.past strong{display:flex;justify-content:space-between;gap:10px;font-weight:600}.past b{font-weight:600}.past p{overflow-wrap:anywhere;margin-top:4px}
+/* my path */
+.stages{list-style:none;margin:0;padding:0}.stages li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:3px dotted var(--track);color:var(--mute)}.stages .on{color:var(--ink);font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.three small{display:block;font-size:15px;font-weight:400;margin-top:3px}.grow{flex:1}a{color:var(--k,var(--go))}
+.credits{list-style:none;padding:0;margin:14px 0}.credits li{padding:10px 0;border-bottom:3px dotted var(--track)}.credits a{font-weight:600}.credits span,.credits small{display:block}.credits small{color:var(--mute);font-size:16px}#creditsBox p a{display:inline-block;padding:10px 0}
 @media(max-width:350px){.hud{padding:7px}.score{font-size:18px}.score small{font-size:14px}.col .tap{flex-direction:column;align-items:flex-start;gap:2px;font-size:16px;padding:6px 8px 9px 5px}.col h3{flex-wrap:wrap;gap:3px}}
 @media(min-width:900px){body{display:grid;grid-template-columns:minmax(0,1fr) 540px}.scene{position:sticky;top:0;height:100vh;border:0;border-right:4px solid var(--edge)}main{width:100%;padding:28px 28px 130px}nav{left:auto;width:540px}#toast{left:calc(100% - 270px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
