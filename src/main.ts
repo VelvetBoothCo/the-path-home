@@ -17,6 +17,7 @@ import { back as lookBack, drawBack } from './ui/lookback';
 import { chooseBackup, drawPath } from './ui/mypath';
 import { drawToday, go, newDay } from './ui/today';
 import { flushText } from './ui/typing';
+import { keepUpToDate } from './ui/update';
 import home from 'pixelarticons/svg/sun.svg?raw';
 import board from 'pixelarticons/svg/layout.svg?raw';
 import chart from 'pixelarticons/svg/chart.svg?raw';
@@ -59,6 +60,7 @@ app.onSaveProblem = failed => {
 };
 $('sound').onclick = () => { const me = { ...app.state.me, sound: !app.state.me.sound }; change({ ...app.state, me }); play('coin', me.sound); };
 
+keepUpToDate();
 let day = today();
 const tick = () => {
   if (document.hidden) return flushText();

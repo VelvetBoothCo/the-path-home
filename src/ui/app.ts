@@ -27,6 +27,8 @@ async function flush() {
   } catch { app.onSaveProblem(true); }
   busy = false;
 }
+/** True when everything has reached the phone's storage. */
+export const allSaved = () => !busy && saved === app.state;
 /** Another open copy of the app may have saved something newer. */
 export async function reload() {
   if (!storage || busy || saved !== app.state) return;

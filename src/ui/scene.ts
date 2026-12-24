@@ -54,8 +54,9 @@ function paintMeadow(w: number, h: number) {
   house(c, off + HOUSE.x * T, HOUSE.y * T);
 }
 function resize() {
-  const box = $('scene').getBoundingClientRect(), dpr = devicePixelRatio || 1, tall = box.height > 500;
-  scale = Math.max(1, Math.floor((tall ? Math.max(box.width / (COLS * T), box.height / (ROWS * T)) : box.width / (COLS * T)) * dpr)) / dpr;
+  const box = $('scene').getBoundingClientRect(), dpr = devicePixelRatio || 1, tall = box.height > 500, wide = box.width / (COLS * T);
+  /* beside the page, only the treetops may be cut off: the path along the bottom always shows */
+  scale = Math.max(1, Math.floor((tall ? Math.max(Math.min(wide, box.height / (9.5 * T)), box.height / (ROWS * T)) : wide) * dpr)) / dpr;
   const w = Math.ceil(box.width / scale), h = ROWS * T;
   if (canvas.width === w && meadow.width === w) return;
   canvas.width = w; canvas.height = h; off = Math.floor((w - COLS * T) / 2);
@@ -99,6 +100,6 @@ function animate() { cancelAnimationFrame(raf); if (still.matches) { pos = goal;
 /** The points floating up from the traveler. */
 export function hop(p: number) {
   const m = at(pos), e = el('span', 'pop', signed(p));
-  e.style.left = m.x * scale + 'px'; e.style.top = (m.y - 26) * scale + 'px';
+  e.style.left = m.x * scale + 'px'; e.style.top = canvas.offsetTop + (m.y - 26) * scale + 'px';
   $('scene').append(e); setTimeout(() => e.remove(), 1300);
 }
