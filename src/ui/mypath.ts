@@ -1,5 +1,5 @@
 import { makeBackup, readBackup } from '../core/backup';
-import { areaOf, HOME_LEVELS, signed, stageIndex, STAGES, TARGETS, total } from '../core/model';
+import { areaOf, HOME_LEVELS, missingGoalTaps, signed, stageIndex, STAGES, TARGETS, total } from '../core/model';
 import { CREDITS } from '../credits';
 import { today } from './actions';
 import { app, change, replace } from './app';
@@ -13,6 +13,11 @@ const setMe = (ch: Partial<typeof app.state.me>) => change({ ...app.state, me: {
 const LENGTHS = ['about 8 months', 'about 16 months', 'about 2 years 9 months'];
 autosave('future', () => v => setMe({ future: v }));
 $('newTap').onclick = () => newTap('health');
+$('goalTaps').onclick = () => {
+  const more = missingGoalTaps(app.state.me.taps), ids = new Set(more.map(x => x.id));
+  setMe({ taps: [...app.state.me.taps, ...more] });
+  toast(`${more.length} ${more.length === 1 ? 'button' : 'buttons'} added to Today.`, () => setMe({ taps: app.state.me.taps.filter(x => !ids.has(x.id)) }));
+};
 
 /* ---- back up and restore ---- */
 $('backup').onclick = async () => {
@@ -58,6 +63,7 @@ export function drawPath(force = false) {
   setText('future', me.future, force);
   $('stages').replaceChildren(...STAGES.map(([f, name], i) => { const li = el('li', i <= si ? 'on' : '', name); li.append(el('span', '', i === si ? "I'm here" : Math.round(f * me.target).toLocaleString('en-US'))); return li; }));
   $('targets').replaceChildren(...TARGETS.map((n, i) => { const b = el('button', 'opt', `Level ${HOME_LEVELS[i]}`); b.append(el('small', '', LENGTHS[i])); b.setAttribute('aria-pressed', String(n === me.target)); b.onclick = () => setMe({ target: n }); return b; }));
+  $('goalTapsWrap').hidden = !missingGoalTaps(me.taps).length;
   $('taps').replaceChildren(...me.taps.map(x => {
     const li = el('li'), b = el('button'); b.append(el('span', '', x.t), el('b', x.p < 0 ? 'minus' : 'plus', signed(x.p)));
     b.onclick = () => openEdit('Change button', { ...x, a: areaOf(x) }, (t, p, a) => setMe({ taps: app.state.me.taps.map(y => (y.id === x.id ? { ...y, t, p, a } : y)) }), { del: () => setMe({ taps: app.state.me.taps.filter(y => y.id !== x.id) }) });

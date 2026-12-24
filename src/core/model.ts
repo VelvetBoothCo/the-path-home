@@ -1,7 +1,7 @@
 /** The rules of the path. Nothing here touches the screen or storage, so all of it can be tested. */
 import type { Goal } from './goals';
 
-export type AreaId = 'fin' | 'health' | 'edu' | 'self';
+export type AreaId = 'fin' | 'biz' | 'health' | 'edu' | 'self';
 export type Area = AreaId | '';
 export type Column = 'todo' | 'doing' | 'done';
 
@@ -25,7 +25,7 @@ export const DOING_LIMIT = 3;
 export const DONE_DAYS = 7;
 
 export const AREAS: [AreaId, string][] = [
-  ['fin', 'Financials'], ['health', 'Health / Personal life'], ['edu', 'Education'], ['self', 'Self care'],
+  ['fin', 'Financials'], ['biz', 'Business'], ['health', 'Health / Personal life'], ['edu', 'Education'], ['self', 'Self care'],
 ];
 export const STAGES: [number, string][] = [
   [0, 'Setting out'], [0.1, 'First steps'], [0.25, 'Finding my feet'], [0.45, 'Steady walking'],
@@ -47,6 +47,18 @@ const starter: [string, string, number, AreaId][] = [
   ['s16', "Spent money I didn't plan to", -3, 'fin'],
 ];
 export const STARTER_TAPS: Tap[] = starter.map(([id, t, p, a]) => ({ id, t, p, a }));
+/** Extra buttons that go with big goals. Nobody gets these unless they ask for them. */
+const forGoals: [string, string, number, AreaId][] = [
+  ['g0', 'Reached out to a new client', 4, 'biz'], ['g1', 'Followed up on a lead', 3, 'biz'],
+  ['g2', 'Sent a quote or proposal', 5, 'biz'], ['g3', 'Posted or marketed my business', 3, 'biz'],
+  ['g4', 'Moved money to savings', 5, 'fin'], ['g5', 'Paid extra on my loan', 5, 'fin'],
+  ['g6', 'Worked out for 20 minutes', 4, 'health'], ['g7', 'Cooked instead of ordering out', 3, 'health'],
+  ['g8', 'Stopped work on time', 4, 'self'],
+];
+export const GOAL_TAPS: Tap[] = forGoals.map(([id, t, p, a]) => ({ id, t, p, a }));
+/** The goal buttons not there yet. One that was reworded keeps its id, so it is never added twice. */
+export const missingGoalTaps = (taps: Tap[]) =>
+  GOAL_TAPS.filter(g => !taps.some(x => x.id === g.id || x.t.trim().toLowerCase() === g.t.toLowerCase()));
 
 export const defaults = (): Settings => ({ future: '', target: pointsFor(100), taps: STARTER_TAPS, start: 0, sound: true, goals: [] });
 export const emptyDay = (): Day => ({ goal: '', goalDone: false, highlight: '', lesson: '', entries: [] });

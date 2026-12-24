@@ -10,11 +10,12 @@ import right from 'pixelarticons/svg/chevron-right.svg?raw';
 import check from 'pixelarticons/svg/check.svg?raw';
 import plus from 'pixelarticons/svg/plus.svg?raw';
 import coins from 'pixelarticons/svg/coins.svg?raw';
+import briefcase from 'pixelarticons/svg/briefcase.svg?raw';
 import heart from 'pixelarticons/svg/heart.svg?raw';
 import book from 'pixelarticons/svg/book-open.svg?raw';
 import moon from 'pixelarticons/svg/moon.svg?raw';
 
-const AREA_ICON: Record<AreaId, string> = { fin: coins, health: heart, edu: book, self: moon };
+const AREA_ICON: Record<AreaId, string> = { fin: coins, biz: briefcase, health: heart, edu: book, self: moon };
 let view: string | null = null, pickId: string | null = null;
 const current = () => view ?? today();
 const log = (t: string, p: number, a: Area) => logTo(current(), t, p, a);
