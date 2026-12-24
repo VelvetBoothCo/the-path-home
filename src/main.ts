@@ -10,6 +10,7 @@ import { app, change, reload, start } from './ui/app';
 import { $, el, icon } from './ui/dom';
 import { levelUp } from './ui/feedback';
 import { drawScene } from './ui/scene';
+import { loadArt } from './ui/tiles';
 import { today } from './ui/actions';
 import { drawBoard } from './ui/board';
 import { back as lookBack, drawBack } from './ui/lookback';
@@ -77,6 +78,7 @@ hello.querySelector('form')!.onsubmit = e => {
   hello.close();
   void navigator.storage?.persist?.();
 };
+await loadArt().catch(() => {}); // the app still works if the pictures don't load
 start(await openStorage().catch(() => { throw new Error('storage'); }))
   .then(first => { show('today'); draw(); if (first) hello.showModal(); })
   .catch(() => { $('warn').hidden = false; $('warn').textContent = "This browser won't let the app save. If you're in a private tab, open it in a normal one."; });

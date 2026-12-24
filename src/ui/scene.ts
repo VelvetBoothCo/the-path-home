@@ -1,13 +1,15 @@
 /** The countryside at the top: the meadow is painted once, then the traveler, lanterns, smoke and night are drawn over it. */
 import { signed, STAGES } from '../core/model';
 import { $, el } from './dom';
-import { chance, crops, dirt, fence, grass, hero, house, lantern, T, tree, windowsLit } from './tiles';
+import { chance, dirt, farmTile, fence, field, grass, hero, house, lantern, PINE, T, TALL, townTile, tree, windowsLit } from './tiles';
 
 const COLS = 12, ROWS = 12;
 /* corners of the path, in tiles, from the start to the front door */
 const ROAD: [number, number][] = [[-1, 11], [10, 11], [10, 9], [1, 9], [1, 7], [8, 7], [8, 6]];
 const HOUSE = { x: 7, y: 3 };
-const TREES: [number, number, boolean?][] = [[0, 4], [2, 3], [4, 4, true], [5, 3], [11, 6], [11, 4, true], [3, 5]];
+/* column, row, kind: farther trees first so nearer ones stand in front */
+const TREES: [number, number, number][] = [[10, 3, TALL], [2, 4, PINE], [6, 4, 28], [11, 5, 28], [0, 5, TALL], [3, 5, 27], [10, 6, 28], [0, 7, 28], [11, 8, PINE]];
+const CROPS = [6, 18, 42, 18, 6];
 const canvas = $<HTMLCanvasElement>('world'), ctx = canvas.getContext('2d')!;
 const meadow = document.createElement('canvas');
 let scale = 2, off = 0, pos = 0, goal = 0, stage = 0, started = false, raf = 0, flip = false;
@@ -30,6 +32,8 @@ function at(f: number) {
 const road = new Set<string>();
 ROAD.slice(1).forEach(([x, y], i) => { let [a, b] = ROAD[i]; road.add(`${a},${b}`); while (a !== x || b !== y) { a += Math.sign(x - a); b += Math.sign(y - b); road.add(`${a},${b}`); } });
 
+road.add('8,5'); // runs under the house, so the path meets the door
+
 function paintMeadow(w: number, h: number) {
   meadow.width = w; meadow.height = h;
   const c = meadow.getContext('2d')!, from = -Math.ceil(off / T), to = Math.ceil((w - off) / T);
@@ -39,12 +43,15 @@ function paintMeadow(w: number, h: number) {
     const px = off + x * T, py = y * T;
     if (has(x, y)) dirt(c, px, py, (dx, dy) => has(x + dx, y + dy)); else grass(c, px, py, chance(x, y));
   }
-  for (let x = from - 1; x < to; x++) for (let y = -1; y < 3; y++) if (y < 2 || chance(x, 9) > 0.5) tree(c, off + x * T + (y % 2 ? 8 : 0), y * T - 6, chance(x, y) > 0.9);
-  for (let x = 3; x < 9; x++) crops(c, off + x * T, 8 * T, x % 2 ? '#ff9f43' : '#f25f5c');
-  for (let x = 2; x < 9; x++) fence(c, off + x * T, 10 * T);
-  TREES.forEach(([x, y, b]) => tree(c, off + x * T, y * T, b));
-  for (let x = from; x < to; x++) if (x < -1 || x > COLS) for (let y = 3; y < 10; y += 2) if (chance(x, y) > 0.55) tree(c, off + x * T, y * T, chance(y, x) > 0.85);
-  house(c, off + HOUSE.x * T, HOUSE.y * T - 2);
+  const px = (x: number) => off + x * T;
+  /* the woods behind the house */
+  for (let x = from; x < to; x++) { townTile(c, 19, px(x), 0); townTile(c, 19, px(x), T); townTile(c, 31, px(x), 2 * T); }
+  for (let x = from; x < to; x++) if (x < -1 || x > COLS) for (let y = 4; y < 10; y += 2) if (chance(x, y) > 0.5) tree(c, px(x), y * T, [TALL, PINE, 28, 27][Math.floor(chance(y, x) * 4)]);
+  field(c, px(3), 8 * T, CROPS); fence(c, px(2), 10 * T, 7);
+  TREES.forEach(([x, y, kind]) => tree(c, px(x), y * T, kind));
+  farmTile(c, 122, px(5), 5 * T + 6); farmTile(c, 120, px(2), 6 * T - 4); farmTile(c, 83, px(6), 6 * T - 3); farmTile(c, 78, px(9) + 6, 6 * T - 2);
+  townTile(c, 83, px(0), 10 * T - 2);
+  house(c, off + HOUSE.x * T, HOUSE.y * T);
 }
 function resize() {
   const box = $('scene').getBoundingClientRect(), dpr = devicePixelRatio || 1, tall = box.height > 500;
@@ -58,14 +65,14 @@ function resize() {
 function paint(ms: number) {
   const me = at(pos), walking = Math.abs(goal - pos) > 0.0005, night = dark.matches;
   ctx.drawImage(meadow, 0, 0);
-  const hx = off + HOUSE.x * T, hy = HOUSE.y * T - 2;
+  const hx = off + HOUSE.x * T, hy = HOUSE.y * T;
   const stops = STAGES.slice(1, 5).map(([f], i) => { const p = at(f); return { x: p.x + (p.level ? 0 : 12), y: p.level ? p.y - 11 : p.y, on: i < stage }; });
-  if (!still.matches) for (let i = 0; i < 3; i++) { const u = (ms / 3600 + i / 3) % 1, s = 2 + Math.floor(u * 4); ctx.fillStyle = `rgba(255,255,255,${0.75 * (1 - u)})`; ctx.fillRect(Math.round(hx + 36 + Math.sin(u * 5 + i) * 3), Math.round(hy - 3 - u * 18), s, s); }
+  if (!still.matches) for (let i = 0; i < 3; i++) { const u = (ms / 3600 + i / 3) % 1, s = 2 + Math.floor(u * 4); ctx.fillStyle = `rgba(255,255,255,${0.75 * (1 - u)})`; ctx.fillRect(Math.round(hx + 38 + Math.sin(u * 5 + i) * 3), Math.round(hy - 10 - u * 18), s, s); }
   stops.forEach(s => lantern(ctx, s.x, s.y, s.on));
   if (night) { ctx.fillStyle = 'rgba(18,24,74,.55)'; ctx.fillRect(0, 0, canvas.width, canvas.height); windowsLit(ctx, hx, hy); }
   const glow = (x: number, y: number, r: number) => { ctx.fillStyle = `rgba(255,216,96,${night ? 0.16 : 0.13})`; for (const k of [1, 0.7, 0.42]) { const q = Math.round(r * k); ctx.fillRect(x - q, y - Math.round(q * 0.6), q * 2, Math.round(q * 1.2)); ctx.fillRect(x - Math.round(q * 0.6), y - q, Math.round(q * 1.2), q * 2); } };
   stops.forEach(s => { if (s.on) { if (night) lantern(ctx, s.x, s.y, true); glow(s.x, s.y - 15, 12); } });
-  if (stage >= 4 || night) glow(hx + 24, hy + 35, 20);
+  if (stage >= 4 || night) glow(hx + 24, hy + 40, 18);
   hero(ctx, me.x, me.y, still.matches ? 0 : walking ? 1 + (Math.floor(ms / 140) % 2) : 0, flip);
 }
 let lastPaint = 0;

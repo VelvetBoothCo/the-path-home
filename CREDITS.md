@@ -1,6 +1,6 @@
 # Credits
 
-The countryside art in `src/ui/tiles.ts` is original to this project.
+The countryside uses art by Kenney. The traveler, lanterns and chimney are original to this project.
 
 ## Inside the app
 
@@ -8,6 +8,8 @@ Full license texts are in `public/licenses.txt` and open from the Credits screen
 
 | Project | What it does | License |
 | --- | --- | --- |
+| [Tiny Town](https://kenney.nl/assets/tiny-town) | Path, cottage, trees and fences | CC0 1.0 |
+| [Tiny Farm](https://kenney.nl/assets/tiny-farm) | Fields, crops, pines and animals | CC0 1.0 |
 | [NES.css](https://github.com/nostalgic-css/NES.css) | Buttons and boxes | MIT |
 | [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) | Titles and numbers | SIL OFL 1.1 |
 | [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) | All other text | SIL OFL 1.1 |

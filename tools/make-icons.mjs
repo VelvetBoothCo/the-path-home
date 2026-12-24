@@ -6,11 +6,11 @@ const b = await chromium.launch(), p = await b.newPage();
 await p.goto('http://localhost:5173/');
 for (const [name, size] of [['icon-192', 192], ['icon-512', 512], ['apple-touch-icon', 180]]) {
   const url = await p.evaluate(async size => {
-    const t = await import('/src/ui/tiles.ts'), c = document.createElement('canvas'); c.width = c.height = 80;
+    const t = await import('/src/ui/tiles.ts'), c = document.createElement('canvas'); await t.loadArt(); c.width = c.height = 80;
     const x = c.getContext('2d');
     for (let i = 0; i < 25; i++) t.grass(x, (i % 5) * 16, Math.floor(i / 5) * 16, 0.5);
-    for (let y = 62; y < 80; y++) { x.fillStyle = '#e8c98c'; x.fillRect(33, y, 14, 1); x.fillStyle = '#b98d52'; x.fillRect(32, y, 1, 1); x.fillRect(47, y, 1, 1); }
-    t.house(x, 16, 13);
+    t.dirt(x, 32, 48, dx => dx === 0); t.dirt(x, 32, 64, dx => dx === 0);
+    t.house(x, 16, 17);
     const o = document.createElement('canvas'); o.width = o.height = size; const y = o.getContext('2d'); y.imageSmoothingEnabled = false; y.drawImage(c, 0, 0, size, size);
     return o.toDataURL();
   }, size);
