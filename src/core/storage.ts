@@ -1,5 +1,5 @@
 /** Saves on this phone only, in IndexedDB: one record per day, one per card, and "me" for settings. */
-import { defaults, emptyDay, type Card, type Day, type Settings, type State } from './model';
+import { defaults, emptyDay, fixTarget, type Card, type Day, type Settings, type State } from './model';
 
 const STORE = 'path';
 const wait = <T>(r: IDBRequest<T>) => new Promise<T>((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -20,7 +20,7 @@ export async function openStorage(name = 'the-path-home') {
       let firstOpen = true;
       keys.forEach((k, i) => {
         const id = String(k);
-        if (id === 'me') { state.me = { ...state.me, ...(values[i] as Settings) }; firstOpen = false; }
+        if (id === 'me') { state.me = { ...state.me, ...(values[i] as Settings) }; state.me.target = fixTarget(state.me.target); firstOpen = false; }
         else if (id[0] === 'd') state.days[id.slice(1)] = { ...emptyDay(), ...(values[i] as Day) };
         else if (id[0] === 'c') state.cards[id] = values[i] as Card;
       });

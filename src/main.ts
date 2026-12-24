@@ -14,18 +14,20 @@ import { loadArt } from './ui/tiles';
 import { today } from './ui/actions';
 import { drawBoard } from './ui/board';
 import { back as lookBack, drawBack } from './ui/lookback';
+import { drawGoals } from './ui/goals';
 import { chooseBackup, drawPath } from './ui/mypath';
 import { drawToday, go, newDay } from './ui/today';
 import { flushText } from './ui/typing';
 import { keepUpToDate } from './ui/update';
 import home from 'pixelarticons/svg/sun.svg?raw';
 import board from 'pixelarticons/svg/layout.svg?raw';
+import flag from 'pixelarticons/svg/flag.svg?raw';
 import chart from 'pixelarticons/svg/chart.svg?raw';
 import map from 'pixelarticons/svg/map.svg?raw';
 import soundOn from 'pixelarticons/svg/volume-2.svg?raw';
 import soundOff from 'pixelarticons/svg/volume-x.svg?raw';
 
-const TABS = [['today', 'Today', home, drawToday], ['board', 'Board', board, drawBoard], ['back', 'Look back', chart, drawBack], ['path', 'My path', map, drawPath]] as const;
+const TABS = [['today', 'Today', home, drawToday], ['board', 'Board', board, drawBoard], ['goals', 'Goals', flag, drawGoals], ['back', 'Look back', chart, drawBack], ['path', 'My path', map, drawPath]] as const;
 let tab: (typeof TABS)[number][0] = 'today';
 const drawTab = () => TABS.find(t => t[0] === tab)![3]();
 const tabButtons = TABS.map(([id, name, svg]) => { const b = el('button'); b.append(icon(svg), el('span', '', name)); b.onclick = () => show(id); return b; });
@@ -42,7 +44,7 @@ lookBack.open = k => { show('today'); go(k); $('v-today').scrollIntoView({ block
 function draw() {
   const { me } = app.state, t = total(app.state), si = stageIndex(t, me.target), l = level(app.state);
   $('total').textContent = t.toLocaleString('en-US');
-  $('ofTarget').textContent = `of ${me.target.toLocaleString('en-US')} points`;
+  $('ofTarget').textContent = `of ${me.target.toLocaleString('en-US')}`;
   $('stage').textContent = STAGES[si][1];
   $('lvN').textContent = String(l.n);
   $('lvLeft').textContent = `${l.left} ${l.left === 1 ? 'point' : 'points'} to level ${l.n + 1}`;

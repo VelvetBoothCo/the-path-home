@@ -22,7 +22,7 @@
   <p class="warn" id="warn" role="status" hidden></p>
   <div class="lvl"><div class="badge"><small>LV</small><b id="lvN"></b></div>
     <strong id="stage"></strong>
-    <div class="bar" id="lvBar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="50"><i></i></div>
+    <div class="bar" id="lvBar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="200"><i></i></div>
     <span id="lvLeft"></span></div>
   <section id="v-today">
     <div class="daybar"><button class="nes-btn icon" id="prev" aria-label="Day before"></button><h2 id="dayName">Today</h2><button class="nes-btn icon" id="next" aria-label="Day after"></button></div>
@@ -47,6 +47,11 @@
     <div id="board"></div>
     <p class="hint">Hold a card and drag it to another column, or use its button. You can have three cards in Doing at once, so you finish before you start more. Done cards clear off the board after a week and your points stay. Tap a card to change it.</p>
   </section>
+  <section id="v-goals" hidden><h2>Big goals</h2><p>Points show your effort. These are your real results, in real numbers.</p>
+    <p class="hint" id="goalNone">Add one goal to start. The one on your mind most is a good pick.</p>
+    <div id="goalList"></div><p class="nes-container" id="goalSum" hidden></p>
+    <button class="nes-btn is-success wide" id="newGoal">Add a big goal</button>
+    <p class="hint">Once a month is enough to update these. They stay on this device, like everything else here.</p></section>
   <section id="v-back" hidden><h2>Last 14 days</h2><div class="bars" id="bars"></div><h2>Points by life area</h2><div id="srcs"></div><h2>Days to look back on</h2><div id="past"></div><button class="nes-btn wide" id="more" hidden>Show older days</button></section>
   <section id="v-path" hidden>
     <h2>Who lives in the house?</h2><label for="future">The adult me I'm becoming</label><textarea class="nes-textarea" id="future" rows="4" maxlength="800" placeholder="She pays bills on time, sleeps by 11, keeps her promises to herself"></textarea>
@@ -55,7 +60,7 @@
     <h2>Stops along the way</h2><ol class="stages" id="stages"></ol>
     <h2>How long is the path?</h2><div class="three" id="targets"></div><p class="hint">Times assume about 20 points a day. Changing the length keeps your points.</p>
     <h2>My one-tap buttons</h2><p class="hint">These are starter examples. Tap one to change its words or points.</p><ul class="list" id="taps"></ul><button class="nes-btn is-success wide" id="newTap">Add a button</button>
-    <h2>How levels work</h2><p>Every 50 points is a new level for you. Each life area has its own level too, every 25 points. A level you reach is yours to keep, even if points come off later.</p>
+    <h2>How levels work</h2><p>Every 200 points is a new level for you. Level 100 is the full way home. Each life area has its own level too, every 25 points. A level you reach is yours to keep, even if points come off later.</p>
     <h2>How points work</h2><p>Good things add 1 to 5 points and unhelpful things take away 1 to 5, based on how they felt to you. Your total never drops below zero.</p>
     <h2>Credits</h2><button class="nes-btn wide" id="showCredits">See who made the pieces</button>
   </section>
@@ -65,6 +70,16 @@
 <dialog id="up" aria-labelledby="upT"><h2 id="upT">Level up!</h2><div class="badge big"><small>LV</small><b></b></div><p></p><button class="nes-btn is-success wide" id="upOk">Keep going</button></dialog>
 <dialog id="edit" aria-labelledby="edT"><form><h2 id="edT"></h2><label for="edText">What is it?</label><input class="nes-input" id="edText" maxlength="200" autocomplete="off"><p class="lab">Which part of life?</p><div id="edArea"></div><div id="edPts"></div><div class="acts"><button class="nes-btn is-success">Save</button><button class="nes-btn" type="button" id="edBack">Move back</button><button class="nes-btn" type="button" id="edDel">Delete</button><button class="nes-btn" type="button" id="edCancel">Cancel</button></div></form></dialog>
 <dialog id="hello" aria-labelledby="heT"><form><h2 id="heT">Welcome home</h2><p>If you have points in the old app, type your total here so you keep them. Starting new? Leave it at 0.</p><label for="heN">My starting points</label><input class="nes-input" id="heN" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0"><button class="nes-btn is-success wide">Start walking</button><button class="nes-btn wide" type="button" id="heRestore">I have a back up file</button></form></dialog>
+<dialog id="goalBox" aria-labelledby="goalT"><form novalidate><h2 id="goalT"></h2>
+  <div id="goalKindWrap"><p class="lab">What kind of goal?</p><div class="two" id="goalKinds"></div></div>
+  <label for="gName">Name it</label><input class="nes-input" id="gName" maxlength="80" autocomplete="off">
+  <div id="gStartWrap"><label for="gStart">Where I started</label><input class="nes-input" id="gStart" inputmode="decimal" autocomplete="off"></div>
+  <label for="gNow" id="gNowL"></label><input class="nes-input" id="gNow" inputmode="decimal" autocomplete="off">
+  <label for="gTarget" id="gTargetL"></label><input class="nes-input" id="gTarget" inputmode="decimal" autocomplete="off">
+  <label for="gBy">By when?</label><input class="nes-input" id="gBy" type="date">
+  <p class="minus" id="gErr" role="alert" hidden></p>
+  <div class="acts"><button class="nes-btn is-success">Save</button><button class="nes-btn" type="button" id="gDel">Delete</button><button class="nes-btn" type="button" id="gCancel">Cancel</button></div></form></dialog>
+<dialog id="nowBox" aria-labelledby="nowT"><form novalidate><h2 id="nowT"></h2><label for="nowN" id="nowL"></label><input class="nes-input" id="nowN" inputmode="decimal" autocomplete="off"><p class="minus" id="nowErr" role="alert" hidden></p><div class="acts"><button class="nes-btn is-success">Save</button><button class="nes-btn" type="button" id="nowCancel">Cancel</button></div></form></dialog>
 <dialog id="confirm" aria-labelledby="coT"><h2 id="coT">Restore this file?</h2><p id="confirmText"></p><div class="acts"><button class="nes-btn is-success" id="confirmYes">Restore</button><button class="nes-btn" id="confirmNo">Cancel</button></div></dialog>
 <dialog id="creditsBox" aria-labelledby="crT"><h2 id="crT">Credits</h2><p>The path home is built with these free pieces. The traveler, lanterns and chimney are original.</p><ul class="credits" id="credits"></ul><p><a href="./licenses.txt" target="_blank">Read the full licenses</a></p><button class="nes-btn is-success wide" id="hideCredits">Close</button></dialog>
 <script type="module" src="/src/main.ts"></script>

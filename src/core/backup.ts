@@ -1,7 +1,8 @@
 /** Back up and Restore: one file holding everything. A damaged or unrelated file is refused whole, never half loaded. */
-import { AREAS, defaults, type Area, type Card, type Column, type Day, type State } from './model';
+import { KINDS, MAX, type Goal } from './goals';
+import { AREAS, defaults, fixTarget, TARGETS, type Area, type Card, type Column, type Day, type State } from './model';
 
-export const TARGETS = [500, 1000, 2500];
+const OLD_TARGETS = [500, 1000, 2500];
 const APP = 'the-path-home';
 export const makeBackup = (s: State, now: Date) => JSON.stringify({ app: APP, version: 1, savedAt: now.toISOString(), ...s });
 
@@ -14,6 +15,7 @@ const bool = (v: unknown): boolean => (typeof v === 'boolean' ? v : bad());
 const num = (v: unknown, lo = 0, hi = Number.MAX_SAFE_INTEGER): number => (Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? (v as number) : bad());
 const points = (v: unknown) => num(v, -5, 5) || bad();
 const area = (v: unknown): Area => (v === '' || AREAS.some(a => a[0] === v) ? (v as Area) : bad());
+const amount = (v: unknown): number => (typeof v === 'number' && v >= 0 && v <= MAX ? v : bad());
 const isDay = (k: string) => /^\d{4}-\d{2}-\d{2}$/.test(k);
 
 export function readBackup(text: string): State {
@@ -36,7 +38,13 @@ export function readBackup(text: string): State {
     if (col === 'done' && !card.day) bad();
     return [k, card];
   });
-  if (!TARGETS.includes(m.target as number)) bad();
+  const day = (v: unknown) => (isDay(str(v)) ? str(v) : bad());
+  const goals = m.goals === undefined ? [] : list(m.goals).map((v): Goal => {
+    const g = obj(v), kind = KINDS.find(k => k.id === g.kind)?.id ?? bad(), start = amount(g.start), target = amount(g.target);
+    if (start === target) bad();
+    return { id: str(g.id), kind, t: str(g.t), start, now: amount(g.now), target, by: day(g.by), updated: day(g.updated) };
+  });
+  if (![...TARGETS, ...OLD_TARGETS].includes(m.target as number)) bad();
   return { days: Object.fromEntries(days), cards: Object.fromEntries(cards),
-    me: { ...defaults(), future: str(m.future), target: num(m.target), start: num(m.start), sound: bool(m.sound), taps: list(m.taps).map(item) } };
+    me: { ...defaults(), future: str(m.future), target: fixTarget(num(m.target)), goals, start: num(m.start), sound: bool(m.sound), taps: list(m.taps).map(item) } };
 }

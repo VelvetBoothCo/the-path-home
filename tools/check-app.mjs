@@ -37,7 +37,14 @@ try {
   await p.click('#prev'); await p.click('.tap:has-text("Went for")'); await p.click('#next'); eq('typing and past day kept', await p.inputValue('#highlight') + (await total()), 'Tea in the sun113');
   await tab('Look back'); eq('two days listed', await p.locator('.past').count(), 2); await shot('lookback', true);
   await p.click('.past:nth-child(2)'); eq('opens the past day', await p.textContent('#dayName'), 'Yesterday');
-  await tab('My path'); await p.click('#targets button:nth-child(1)'); eq('path length', await p.textContent('#ofTarget'), 'of 500 points'); await p.fill('#future', 'Rested and kind');
+  await tab('Goals'); const add = async (kind, name, now, target, by) => { await p.click('#newGoal'); await p.click(`#goalKinds button:has-text("${kind}")`); await p.fill('#gName', name); await p.fill('#gNow', now); if (target) await p.fill('#gTarget', target); await p.fill('#gBy', by); await p.click('#goalBox .is-success'); };
+  const Y = new Date().getFullYear() + 2;
+  await add('Save money', 'Trip fund', '$1,000', '5000', `${Y}-06-01`); await add('Pay off debt', 'Laptop loan', '900', '', `${Y}-06-01`); await add('Weight', 'My weight', '180', '165', `${Y}-01-01`);
+  eq('three goals', await p.locator('.goalcard').count(), 3); eq('adds up savings and debt', await p.isVisible('#goalSum'), true);
+  await p.click('#newGoal'); await p.click('#goalBox .is-success'); eq('says what is missing', await p.isVisible('#gErr'), true); await p.click('#gCancel');
+  await p.click('.goalcard:first-child .is-success'); await p.fill('#nowN', '2,100'); await p.click('#nowBox .is-success'); eq('update celebrates a quarter', await p.textContent('#toast span'), '25% of the way there!'); eq('goals give no points', await total(), 113);
+  await p.waitForTimeout(1400); await shot('goals', true);
+  await tab('My path'); await p.click('#targets button:nth-child(1)'); eq('path length', await p.textContent('#ofTarget'), 'of 4,800'); await p.fill('#future', 'Rested and kind');
   await shot('mypath', true);
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#backup')]); await d.saveAs(`${out}/backup.json`); eq('back up includes text just typed', JSON.parse(readFileSync(`${out}/backup.json`)).me.future, 'Rested and kind');
   await tab('Today'); await p.click('#next').catch(() => {}); await p.click('.tap:has-text("Paid a bill")'); eq('moved on', await total(), 116);
@@ -48,7 +55,7 @@ try {
   await p.click('#showCredits'); await p.waitForTimeout(100); await shot('credits'); eq('credits', await p.locator('#credits li').count(), 9); await p.click('#hideCredits');
   await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(800); await c.setOffline(true); await p.reload(); await p.waitForFunction(() => document.getElementById('total').textContent !== '0'); eq('opens offline with everything saved', await total(), 116); await p.evaluate(() => document.fonts.ready); await c.setOffline(false);
   const q = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await q.goto('http://localhost:4173/'); await q.setInputFiles('#restoreFile', `${out}/backup.json`); await q.waitForFunction(() => document.getElementById('total').textContent === '113'); eq('new phone restores from the welcome window', await q.isVisible('#hello'), false);
-  for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) { await p.setViewportSize({ width: w, height: h }); for (const t of ['Today', 'Board', 'Look back', 'My path']) { await tab(t); const r = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (r > 0) fails.push(`${t} is ${r}px too wide at ${w}`); } }
+  for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) { await p.setViewportSize({ width: w, height: h }); for (const t of ['Today', 'Board', 'Goals', 'Look back', 'My path']) { await tab(t); const r = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (r > 0) fails.push(`${t} is ${r}px too wide at ${w}`); } }
   const small = await p.evaluate(() => [...document.querySelectorAll('main button')].filter(x => x.offsetParent && x.offsetHeight < 44).map(x => x.textContent)); eq('buttons at least 44px', small.join(), '');
 } catch (e) { fails.push(String(e).slice(0, 400)); await p.screenshot({ path: `${out}/fail.png` }); }
 console.log('FAILS', fails, 'ERRORS', errs); await b.close(); process.exit(fails.length || errs.length ? 1 : 0);

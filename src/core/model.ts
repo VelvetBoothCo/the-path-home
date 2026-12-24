@@ -1,4 +1,6 @@
 /** The rules of the path. Nothing here touches the screen or storage, so all of it can be tested. */
+import type { Goal } from './goals';
+
 export type AreaId = 'fin' | 'health' | 'edu' | 'self';
 export type Area = AreaId | '';
 export type Column = 'todo' | 'doing' | 'done';
@@ -7,11 +9,17 @@ export interface Entry { id: string; t: string; p: number; a: Area; at: number }
 export interface Day { goal: string; goalDone: boolean; highlight: string; lesson: string; entries: Entry[] }
 export interface Card { t: string; p: number; a: Area; col: Column; at: number; day?: string }
 export interface Tap { id: string; t: string; p: number; a: Area }
-export interface Settings { future: string; target: number; taps: Tap[]; start: number; sound: boolean }
+export interface Settings { future: string; target: number; taps: Tap[]; start: number; sound: boolean; goals: Goal[] }
 export interface State { days: Record<string, Day>; cards: Record<string, Card>; me: Settings }
 
 export const GOAL_POINTS = 5;
-export const LEVEL_STEP = 50;
+export const LEVEL_STEP = 200;
+/** How long the path can be: the points that reach these levels. Level 100 is the full way home. */
+export const HOME_LEVELS = [25, 50, 100];
+export const pointsFor = (lv: number) => (lv - 1) * LEVEL_STEP;
+export const TARGETS = HOME_LEVELS.map(pointsFor);
+/** Paths saved before level 100 became home had other lengths. */
+export const fixTarget = (n: number) => (TARGETS.includes(n) ? n : pointsFor(100));
 export const AREA_STEP = 25;
 export const DOING_LIMIT = 3;
 export const DONE_DAYS = 7;
@@ -40,7 +48,7 @@ const starter: [string, string, number, AreaId][] = [
 ];
 export const STARTER_TAPS: Tap[] = starter.map(([id, t, p, a]) => ({ id, t, p, a }));
 
-export const defaults = (): Settings => ({ future: '', target: 1000, taps: STARTER_TAPS, start: 0, sound: true });
+export const defaults = (): Settings => ({ future: '', target: pointsFor(100), taps: STARTER_TAPS, start: 0, sound: true, goals: [] });
 export const emptyDay = (): Day => ({ goal: '', goalDone: false, highlight: '', lesson: '', entries: [] });
 export const dayOf = (s: State, k: string): Day => ({ ...emptyDay(), ...s.days[k] });
 

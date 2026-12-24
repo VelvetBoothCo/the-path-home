@@ -33,11 +33,17 @@ describe('points', () => {
 });
 
 describe('levels', () => {
-  it('levels up every 50 points', () => {
-    expect(level(fresh(49))).toMatchObject({ n: 1, left: 1 });
-    expect(level(fresh(50))).toMatchObject({ n: 2, left: 50, into: 0 });
+  it('levels up every 200 points', () => {
+    expect(level(fresh(199))).toMatchObject({ n: 1, left: 1 });
+    expect(level(fresh(200))).toMatchObject({ n: 2, left: 200, into: 0 });
   });
-  it('keeps a level after losing points', () => expect(level(log(fresh(50), -5))).toMatchObject({ n: 2, left: 55, into: 0 }));
+  it('reaches level 100 exactly at the house', () => {
+    const home = defaults().target;
+    expect(home).toBe(19800);
+    expect(level(fresh(home)).n).toBe(100);
+    expect(level(fresh(home - 1)).n).toBe(99);
+  });
+  it('keeps a level after losing points', () => expect(level(log(fresh(200), -5))).toMatchObject({ n: 2, left: 205, into: 0 }));
   it('levels each area every 25 of its own points', () => {
     let s = fresh(500);
     for (let i = 0; i < 5; i++) s = log(s, 5, T, 'edu');
