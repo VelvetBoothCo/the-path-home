@@ -4,8 +4,9 @@ import { addEntry, defaults, GOAL_TAPS, level, missingGoalTaps, STARTER_TAPS, ty
 
 const s: State = { days: {}, cards: {}, me: { ...defaults(), taps: [...STARTER_TAPS, ...GOAL_TAPS] } };
 it('offers only the goal buttons that are missing', () => {
-  expect(missingGoalTaps(STARTER_TAPS)).toHaveLength(9);
+  expect(missingGoalTaps(STARTER_TAPS)).toHaveLength(17);
   expect(missingGoalTaps(s.me.taps)).toEqual([]);
+  expect(missingGoalTaps([...STARTER_TAPS, ...GOAL_TAPS.slice(0, 9)]).every(x => x.p < 0)).toBe(true); // added the first set already? only the slip-ups are new
   expect(missingGoalTaps(s.me.taps.map(x => (x.id === 'g2' ? { ...x, t: 'Sent an invoice' } : x)))).toEqual([]);
   expect(missingGoalTaps([{ id: 'mine', t: ' moved money to SAVINGS', p: 2, a: 'fin' }]).map(x => x.id)).not.toContain('g4');
 });

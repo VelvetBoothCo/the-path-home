@@ -1,4 +1,4 @@
-import { AREAS, areaOf, cardsIn, dayOf, daySum, editDay, editEntry, level, removeEntry, shiftDay, signed, toDate, uid, type Area, type AreaId, type Tap } from '../core/model';
+import { AREAS, areaOf, cardsIn, dayOf, dayPercent, daySum, FULL_DAY, editDay, editEntry, level, removeEntry, shiftDay, signed, toDate, uid, type Area, type AreaId, type Tap } from '../core/model';
 import { log as logTo, move, reward, today } from './actions';
 import { app, change } from './app';
 import { $, areaPicker, el, icon, pointPicker } from './dom';
@@ -82,6 +82,10 @@ export function drawToday(force = false) {
   $('dayName').textContent = now ? 'Today' : k === shiftDay(today(), -1) ? 'Yesterday' : toDate(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   $('next').style.visibility = now ? 'hidden' : '';
   $('net').textContent = d.entries.length || d.goalDone ? `${signed(n)} points ${now ? 'so far' : 'that day'}` : now ? 'A fresh start. Log one small thing.' : 'Nothing logged this day';
+  const pct = dayPercent(d);
+  $('dayFill').style.width = Math.min(100, pct) + '%'; $('dayBar').classList.toggle('full', pct >= 100);
+  $('dayBar').setAttribute('aria-valuenow', String(Math.min(100, pct))); $('dayBar').setAttribute('aria-valuetext', `${pct}% of a full day`);
+  $('dayPct').textContent = `${Math.max(0, n)} of ${FULL_DAY} points, ${pct}%${pct >= 100 ? '. A full day!' : ''}`;
   for (const f of ['goal', 'highlight', 'lesson'] as const) setText(f, d[f], force);
   $('goalTick').setAttribute('aria-pressed', String(d.goalDone));
 

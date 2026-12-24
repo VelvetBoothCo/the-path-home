@@ -41,7 +41,7 @@ main{max-width:560px;margin:auto;padding:16px 14px 130px}
 .badge{grid-row:span 3;width:60px;height:60px;display:grid;place-content:center;text-align:center;gap:5px;background:var(--gold);color:#3b2900;border:4px solid #a86a08;font-size:18px}.badge b{font-weight:400}.badge small{font-size:10px}
 .badge.big{width:110px;height:110px;font-size:36px;margin:8px auto 16px}
 .bar{height:16px;border:3px solid var(--edge);background:var(--track)}.bar i{display:block;height:100%;background:var(--k,#f0a020);transition:width .5s steps(8)}
-.daybar{display:flex;align-items:center;margin-top:24px}.daybar h2{flex:1;margin:0;text-align:center;font-size:18px}.net{text-align:center;margin:8px 0 4px}
+.daybar{display:flex;align-items:center;margin-top:24px}.daybar h2{flex:1;margin:0;text-align:center;font-size:18px}.net{text-align:center;margin:8px 0 4px}#dayBar{margin-top:10px}#dayBar.full i{background:var(--go)}#dayPct{color:var(--ink);font-weight:600}
 .goal{display:flex;align-items:center;gap:6px}.goal .nes-input{flex:1}
 #goalTick{color:transparent}#goalTick[aria-pressed=true]{background:var(--gobg);color:var(--goink)}
 .fin{--c:light-dark(#ffefb8,#443d24);--k:light-dark(#8a5a00,#f5cf62)}.biz{--c:light-dark(#d8f0cf,#2c4a35);--k:light-dark(#2c6a2f,#a5e39b)}.health{--c:light-dark(#ffdccd,#4b3130);--k:light-dark(#a63f1d,#ffb196)}.edu{--c:light-dark(#d3ebfb,#263f5c);--k:light-dark(#1b5e8c,#95d0f5)}.self{--c:light-dark(#e9dcfa,#3d3360);--k:light-dark(#6a3da6,#d2b5ff)}

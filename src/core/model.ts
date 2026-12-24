@@ -13,6 +13,8 @@ export interface Settings { future: string; target: number; taps: Tap[]; start: 
 export interface State { days: Record<string, Day>; cards: Record<string, Card>; me: Settings }
 
 export const GOAL_POINTS = 5;
+/** A full day is a guide, not a limit: nothing is lost below it and a day can go past it. */
+export const FULL_DAY = 20;
 export const LEVEL_STEP = 200;
 /** How long the path can be: the points that reach these levels. Level 100 is the full way home. */
 export const HOME_LEVELS = [25, 50, 100];
@@ -54,6 +56,10 @@ const forGoals: [string, string, number, AreaId][] = [
   ['g4', 'Moved money to savings', 5, 'fin'], ['g5', 'Paid extra on my loan', 5, 'fin'],
   ['g6', 'Worked out for 20 minutes', 4, 'health'], ['g7', 'Cooked instead of ordering out', 3, 'health'],
   ['g8', 'Stopped work on time', 4, 'self'],
+  ['g9', 'Dipped into my savings', -4, 'fin'], ['g10', 'Was late on a bill', -4, 'fin'],
+  ['g11', 'Ordered out with food at home', -2, 'fin'], ['g12', 'Left a client waiting', -3, 'biz'],
+  ['g13', "Didn't follow up on a lead", -3, 'biz'], ['g14', 'Skipped a workout I planned', -2, 'health'],
+  ['g15', 'Worked past my stop time', -3, 'self'], ['g16', 'Said yes when I needed a no', -2, 'self'],
 ];
 export const GOAL_TAPS: Tap[] = forGoals.map(([id, t, p, a]) => ({ id, t, p, a }));
 /** The goal buttons not there yet. One that was reworded keeps its id, so it is never added twice. */
@@ -78,6 +84,9 @@ export const areaOf = (x: { id?: string; t: string; a?: Area }): Area =>
   x.a || STARTER_TAPS.find(y => y.id === x.id || y.t === x.t)?.a || '';
 
 export const daySum = (d: Day) => d.entries.reduce((n, e) => n + e.p, 0) + (d.goalDone ? GOAL_POINTS : 0);
+
+/** How full a day is, in percent. Never below 0, and it can pass 100. */
+export const dayPercent = (d: Day) => Math.max(0, Math.round((daySum(d) / FULL_DAY) * 100));
 
 /** Replays every day in order. The running total can never drop below zero. */
 function replay(s: State, area?: AreaId) {

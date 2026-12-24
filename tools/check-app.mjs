@@ -39,9 +39,10 @@ try {
   await p.click('.tap:has-text("Skipped an")'); await p.click('.tap:has-text("Stayed up")');
   await p.fill('#highlight', 'Tea in the sun'); await p.fill('#lesson', 'Start small');
   await p.click('#prev'); await p.click('.tap:has-text("Went for")'); await p.click('#next'); eq('typing and past day kept', await p.inputValue('#highlight') + (await total()), 'Tea in the sun113');
-  await tab('My path'); await p.click('#goalTaps'); eq('goal buttons added', await p.textContent('#toast span'), '9 buttons added to Today.'); await p.click('#toast button'); eq('adding them can be undone', await p.locator('#taps li').count(), 17);
-  await p.click('#goalTaps'); eq('added once only', await p.isVisible('#goalTaps'), false); eq('all buttons there', await p.locator('#taps li').count(), 26);
-  await tab('Today'); eq('Business has its buttons', await p.locator('.col.biz .tap').count(), 4); await p.click('.tap:has-text("Sent a quote")'); eq('a goal button pays', await total(), 118); await shot('today-goals', true); await p.click('.tap:has-text("Sent a quote")'); await p.click('#toast button'); eq('and undoes', await total(), 118);
+  eq('daily bar', await p.textContent('#dayPct'), '10 of 20 points, 50%');
+  await tab('My path'); await p.click('#goalTaps'); eq('goal buttons added', await p.textContent('#toast span'), '17 buttons added to Today.'); await p.click('#toast button'); eq('adding them can be undone', await p.locator('#taps li').count(), 17);
+  await p.click('#goalTaps'); eq('added once only', await p.isVisible('#goalTaps'), false); eq('all buttons there', await p.locator('#taps li').count(), 34);
+  await tab('Today'); eq('slip-ups listed', await p.locator('#bad .tap').count(), 12); await p.click('.tap:has-text("Left a client")'); eq('a slip-up takes points', await total(), 110); await p.click('#toast button'); eq('and undoes too', await total(), 113); eq('Business has its buttons', await p.locator('.col.biz .tap').count(), 4); await p.click('.tap:has-text("Sent a quote")'); eq('a goal button pays', await total(), 118); await shot('today-goals', true); await p.click('.tap:has-text("Sent a quote")'); await p.click('#toast button'); eq('and undoes', await total(), 118);
   await tab('Look back'); eq('two days listed', await p.locator('.past').count(), 2); await shot('lookback', true);
   await p.click('.past:nth-child(2)'); eq('opens the past day', await p.textContent('#dayName'), 'Yesterday');
   await tab('Goals'); const add = async (kind, name, now, target, by) => { await p.click('#newGoal'); await p.click(`#goalKinds button:has-text("${kind}")`); await p.fill('#gName', name); await p.fill('#gNow', now); if (target) await p.fill('#gTarget', target); await p.fill('#gBy', by); await p.click('#goalBox .is-success'); };

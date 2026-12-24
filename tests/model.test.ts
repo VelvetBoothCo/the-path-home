@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addEntry, cardsIn, dateKey, dayOf, daySum, defaults, editDay, level, moveCard, removeEntry, shiftDay, stageIndex, total, type Area, type State } from '../src/core/model';
+import { addEntry, cardsIn, dateKey, dayOf, daySum, defaults, editDay, level, moveCard, removeEntry, shiftDay, stageIndex, total, type Area, type State, dayPercent, emptyDay } from '../src/core/model';
 
 const T = '2026-12-24';
 const fresh = (start = 0): State => ({ days: {}, cards: {}, me: { ...defaults(), start } });
@@ -81,4 +81,10 @@ describe('cards', () => {
 it('starts a new day at local midnight, across years', () => {
   expect(dateKey(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
   expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01');
+});
+
+it('counts 20 points as a full day', () => {
+  const pct = (...ps: number[]) => dayPercent({ ...emptyDay(), entries: ps.map((p, i) => ({ id: 'e' + i, t: 'x', p, a: '', at: i })) });
+  expect([pct(), pct(5), pct(5, 5, 5, 5), pct(5, 5, 5, 5, 5), pct(-3)]).toEqual([0, 25, 100, 125, 0]);
+  expect(dayPercent({ ...emptyDay(), goalDone: true })).toBe(25);
 });
