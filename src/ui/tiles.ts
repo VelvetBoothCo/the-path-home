@@ -57,13 +57,13 @@ export function lantern(c: C, x: number, y: number, on: boolean) {
   r(c, '#4a3328', x - 1, y - 12, 2, 13); r(c, '#4a3328', x - 4, y - 20, 8, 9); r(c, '#4a3328', x - 2, y - 22, 4, 2);
   r(c, on ? '#ffd84d' : '#9fb0b5', x - 3, y - 19, 6, 7); if (on) r(c, '#fff6c9', x - 1, y - 18, 2, 4);
 }
-const HERO = ['....hhhhh...', '...hhhhhhh..', '..hhhhhhhhh.', '..hhfffffhh.', '..hffeffef..', '..hfpffffp..', '..rrrrrrrr..', '.yrrrrrrryy.', '.yyyyyyyyyy.', '.yybyyyyyyy.', 'yyybyyyyyyyy', 'yyybyyyyyyyy', '.OOOOOOOOOO.'];
-const PAL = { h: '#4a2f27', f: '#ffd9b8', e: '#2b2230', p: '#f7a08e', r: '#d8566f', y: '#f0b429', b: '#c98d17', O: '#b97d10' };
+const HERO = ['.....hhhhhh...', '.kk.hhhhhhhh..', 'kKkkhhHHHhhhh.', '.kkhhhhhhhhhh.', '.hhhhhhfffffh.', '.hhhhhffeffef.', '.hhhhhfpfffpf.', '.hhh.hhfffff..', '.hhh..rrrrrr..', '..hh.yrrrrrry.', '..h..yyyyyyyy.', '....fyyyyyyyyf', '....byyyyyyyyb', '...OOOOOOOOOOO'];
+const PAL = { h: '#5a3527', H: '#8a5638', k: '#f06292', K: '#ffc1d6', f: '#ffd9b8', e: '#2b2230', p: '#f7a08e', r: '#d8566f', y: '#f0b429', b: '#c98d17', O: '#b97d10' };
 /** x and y are where the feet stand. */
 export function hero(c: C, x: number, y: number, frame: number, flip: boolean) {
   r(c, 'rgba(30,50,30,.3)', x - 5, y - 1, 10, 3);
   c.save(); c.translate(x, y - 16 - (frame ? 1 : 0)); if (flip) c.scale(-1, 1);
-  art(c, HERO, PAL, -6, 1);
-  r(c, '#4a2f27', -3, 14, 2, frame === 1 ? 2 : 3); r(c, '#4a2f27', 2, 14, 2, frame === 2 ? 2 : 3);
+  art(c, HERO, PAL, -9, 0);
+  for (const [i, x] of [-3, 2].entries()) { r(c, PAL.f, x, 14, 2, 1); r(c, '#a13a5c', x, 15, 3, frame === i + 1 ? 1 : 2); }
   c.restore();
 }
