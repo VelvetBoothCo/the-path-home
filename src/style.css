@@ -6,7 +6,7 @@
  --go:light-dark(#2d6b34,#93dd8a);--gobg:light-dark(#2f7a3a,#8fd987);--goink:light-dark(#fff,#132013);--off:light-dark(#a02f4b,#ffa3b8);--offbg:light-dark(#fde3e6,#4a2c42);--gold:#ffd84d}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body,button,.nes-btn,label{cursor:auto}button,.nes-btn{cursor:pointer}
-body{font-variant-ligatures:none;margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.4 "Path Numbers","Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.4 "Path Numbers","Pixelify Sans",system-ui,sans-serif;overflow-x:clip;font-variant-ligatures:none}
 h1,h2,.score,.badge{font-family:"Press Start 2P",monospace;font-weight:400;margin:0}
 h2{font-size:15px;line-height:1.5;margin:32px 0 14px}p{margin:0}
 input,textarea,button{font:inherit;color:inherit}label,.lab{display:block;font-weight:600;margin:18px 0 8px}.lab{margin-top:14px}
