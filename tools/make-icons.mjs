@@ -4,6 +4,7 @@ import { writeFileSync } from 'fs';
 const { chromium } = createRequire('/')('playwright');
 const b = await chromium.launch(), p = await b.newPage();
 await p.goto('http://localhost:5173/');
+const files = []; // written at the end, because saving into public/ reloads the page
 for (const [name, size] of [['icon-192', 192], ['icon-512', 512], ['apple-touch-icon', 180]]) {
   const url = await p.evaluate(async size => {
     const t = await import('/src/ui/tiles.ts'), c = document.createElement('canvas'); await t.loadArt(); c.width = c.height = 80;
@@ -14,6 +15,7 @@ for (const [name, size] of [['icon-192', 192], ['icon-512', 512], ['apple-touch-
     const o = document.createElement('canvas'); o.width = o.height = size; const y = o.getContext('2d'); y.imageSmoothingEnabled = false; y.drawImage(c, 0, 0, size, size);
     return o.toDataURL();
   }, size);
-  writeFileSync(`public/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
+  files.push([`public/${name}.png`, Buffer.from(url.split(',')[1], 'base64')]);
 }
+files.forEach(f => writeFileSync(...f));
 await b.close();
