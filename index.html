@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>The path home</title>
+</head>
+<body>
+<header class="scene" id="scene">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div class="hud">
+    <h1>The path home</h1>
+    <p class="score"><span id="total">0</span> <small id="ofTarget"></small></p>
+  </div>
+  <button class="nes-btn icon" id="sound" aria-pressed="true" aria-label="Sound"></button>
+</header>
+<main>
+  <p class="warn" id="warn" role="status" hidden></p>
+  <div class="lvl"><div class="badge"><small>LV</small><b id="lvN"></b></div>
+    <strong id="stage"></strong>
+    <div class="bar" id="lvBar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="50"><i></i></div>
+    <span id="lvLeft"></span></div>
+  <section id="v-today">
+    <div class="daybar"><button class="nes-btn icon" id="prev" aria-label="Day before"></button><h2 id="dayName">Today</h2><button class="nes-btn icon" id="next" aria-label="Day after"></button></div>
+    <p class="net" id="net"></p>
+    <label for="goal">One goal for the day <b class="plus">+5</b></label>
+    <div class="goal"><input class="nes-input" id="goal" maxlength="140" placeholder="Just one thing" autocomplete="off"><button class="nes-btn icon" id="goalTick" aria-pressed="false" aria-label="Goal done"></button></div>
+    <div id="doing"></div>
+    <h2>What did you do?</h2>
+    <div class="cols" id="good"></div>
+    <div class="nes-container pick"><p id="pickText"></p><button class="nes-btn is-success" id="pickDone" hidden>I did it</button><button class="nes-btn" id="pickBtn"></button></div>
+    <h2>Pulled me off the path</h2>
+    <div class="bad" id="bad"></div>
+    <form class="nes-container box" id="add"><label for="what">Something else</label><input class="nes-input" id="what" maxlength="200" autocomplete="off" placeholder="Even small things count"><p class="lab">Which part of life?</p><div id="addArea"></div><div id="addPts"></div><button class="nes-btn is-success wide">Add it</button></form>
+    <h2 id="listTitle"></h2><ul class="list" id="list"></ul><p class="hint" id="listHint"></p>
+    <h2>Before bed</h2>
+    <label for="highlight">Highlight of the day</label><textarea class="nes-textarea" id="highlight" rows="2" maxlength="600" placeholder="The moment you want to remember"></textarea>
+    <label for="lesson">One thing I learned</label><textarea class="nes-textarea" id="lesson" rows="2" maxlength="600"></textarea>
+  </section>
+</main>
+<nav aria-label="Sections" id="nav"></nav>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<dialog id="up" aria-labelledby="upT"><h2 id="upT">Level up!</h2><div class="badge big"><small>LV</small><b></b></div><p></p><button class="nes-btn is-success wide" id="upOk">Keep going</button></dialog>
+<dialog id="edit" aria-labelledby="edT"><form><h2 id="edT"></h2><label for="edText">What is it?</label><input class="nes-input" id="edText" maxlength="200" autocomplete="off"><p class="lab">Which part of life?</p><div id="edArea"></div><div id="edPts"></div><div class="acts"><button class="nes-btn is-success">Save</button><button class="nes-btn" type="button" id="edDel">Delete</button><button class="nes-btn" type="button" id="edCancel">Cancel</button></div></form></dialog>
+<dialog id="hello" aria-labelledby="heT"><form><h2 id="heT">Welcome home</h2><p>If you have points in the old app, type your total here so you keep them. Starting new? Leave it at 0.</p><label for="heN">My starting points</label><input class="nes-input" id="heN" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0"><button class="nes-btn is-success wide">Start walking</button></form></dialog>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

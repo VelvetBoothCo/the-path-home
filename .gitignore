@@ -1,0 +1,6 @@
+node_modules
+dist
+*.log
+.DS_Store
+# personal back up files must never be committed
+*backup*.json

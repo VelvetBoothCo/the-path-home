@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { addEntry, cardsIn, dateKey, dayOf, daySum, defaults, editDay, level, moveCard, removeEntry, shiftDay, stageIndex, total, type Area, type State } from '../src/core/model';
+
+const T = '2026-12-24';
+const fresh = (start = 0): State => ({ days: {}, cards: {}, me: { ...defaults(), start } });
+let n = 0;
+const log = (s: State, p: number, k = T, a: Area = 'fin') => addEntry(s, k, { id: 'e' + n++, t: 'thing', p, a, at: n });
+const withCards = (count: number, s = fresh()) => {
+  for (let i = 1; i <= count; i++) s = { ...s, cards: { ...s.cards, ['c' + i]: { t: 'card ' + i, p: 4, a: 'edu', col: 'todo', at: i } } };
+  return s;
+};
+
+describe('points', () => {
+  it('adds, takes away and carries over starting points', () => expect(total(log(log(fresh(100), 5), -2))).toBe(103));
+  it('never drops below zero, and climbs from zero afterwards', () => {
+    const s = log(log(log(fresh(), 1), -5), 3);
+    expect(total(s)).toBe(3);
+    expect(daySum(dayOf(s, T))).toBe(-1);
+  });
+  it('replays days in date order whatever order they were logged in', () =>
+    expect(total(log(log(fresh(), 5, '2026-12-24'), -5, '2026-12-20'))).toBe(5));
+  it('gives 5 for the daily goal and takes it back when unticked', () => {
+    const s = editDay(fresh(), T, { goalDone: true });
+    expect(total(s)).toBe(5);
+    expect(total(editDay(s, T, { goalDone: false }))).toBe(0);
+  });
+  it('undo puts the total back exactly', () => {
+    const a = log(fresh(10), 3), b = addEntry(a, T, { id: 'x', t: 'oops', p: -4, a: '', at: 1 });
+    expect(removeEntry(b, T, 'x')).toEqual(a);
+  });
+  it('reaches stops at 0, 10, 25, 45, 70 and 100 percent', () =>
+    expect([0, 99, 100, 250, 450, 700, 999, 1000].map(p => stageIndex(p, 1000))).toEqual([0, 0, 1, 2, 3, 4, 4, 5]));
+});
+
+describe('levels', () => {
+  it('levels up every 50 points', () => {
+    expect(level(fresh(49))).toMatchObject({ n: 1, left: 1 });
+    expect(level(fresh(50))).toMatchObject({ n: 2, left: 50, into: 0 });
+  });
+  it('keeps a level after losing points', () => expect(level(log(fresh(50), -5))).toMatchObject({ n: 2, left: 55, into: 0 }));
+  it('levels each area every 25 of its own points', () => {
+    let s = fresh(500);
+    for (let i = 0; i < 5; i++) s = log(s, 5, T, 'edu');
+    expect(level(s, 'edu').n).toBe(2);
+    expect(level(s, 'self').n).toBe(1);
+  });
+});
+
+describe('cards', () => {
+  it('pays when done and takes the points back when moved back', () => {
+    const done = moveCard(withCards(1), 'c1', 'done', T, 9)!;
+    expect(total(done)).toBe(4);
+    const back = moveCard(done, 'c1', 'doing', shiftDay(T, 1), 10)!;
+    expect(total(back)).toBe(0);
+    expect(back.cards.c1.col).toBe('doing');
+  });
+  it('never pays twice', () => {
+    const done = moveCard(withCards(1), 'c1', 'done', T, 9)!;
+    expect(total(moveCard(done, 'c1', 'done', T, 10)!)).toBe(4);
+  });
+  it('allows only three cards in Doing', () => {
+    let s = withCards(4);
+    for (const id of ['c1', 'c2', 'c3']) s = moveCard(s, id, 'doing', T, 9)!;
+    expect(moveCard(s, 'c4', 'doing', T, 9)).toBeNull();
+    expect(moveCard(s, 'c4', 'done', T, 9)).not.toBeNull();
+  });
+  it('clears done cards after a week but keeps their points', () => {
+    const s = moveCard(withCards(1), 'c1', 'done', T, 9)!;
+    expect(cardsIn(s, 'done', shiftDay(T, 7))).toHaveLength(1);
+    expect(cardsIn(s, 'done', shiftDay(T, 8))).toHaveLength(0);
+    expect(total(s)).toBe(4);
+  });
+});
+
+it('starts a new day at local midnight, across years', () => {
+  expect(dateKey(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
+  expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01');
+});
