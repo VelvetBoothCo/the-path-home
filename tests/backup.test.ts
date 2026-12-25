@@ -21,6 +21,12 @@ describe('back up and restore', () => {
     expect(old.me.goals).toEqual([]);
     expect(old.me.target).toBe(19800);
   });
+  it('keeps important to-dos worth more than 5, but not one-tap buttons', () => {
+    const big = readBackup(change(o => { o.cards.c1.p = 20; o.days[T].entries[1].p = 20; }));
+    expect([big.cards.c1.p, big.days[T].entries[1].p]).toEqual([20, 20]);
+    expect(() => readBackup(change(o => (o.me.taps[0].p = 10)))).toThrow();
+    expect(() => readBackup(change(o => (o.cards.c1.p = 21)))).toThrow();
+  });
   it.each([
     ['a strange goal', change(o => (o.me.goals[0].kind = 'x'))], ['a goal with words for a number', change(o => (o.me.goals[0].now = 'lots'))],
     ['not a back up', 'hello'], ['empty', ''], ['another app', '{"app":"other"}'],

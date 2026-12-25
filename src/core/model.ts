@@ -25,6 +25,10 @@ export const fixTarget = (n: number) => (TARGETS.includes(n) ? n : pointsFor(100
 export const AREA_STEP = 25;
 export const DOING_LIMIT = 3;
 export const DONE_DAYS = 7;
+/** To-dos can be worth more than one-tap buttons, so big things feel big. One card can fill a whole day, not more. */
+export const CARD_MAX = 20;
+export const IMPORTANCE: [string, number][] = [['Must do', 10], ['Should do', 6], ['Normal', 3], ['Small', 1]];
+export const importance = (p: number) => IMPORTANCE.find(([, n]) => p >= n)?.[0] ?? 'Small';
 
 export const AREAS: [AreaId, string][] = [
   ['fin', 'Financials'], ['biz', 'Business'], ['health', 'Health / Personal life'], ['edu', 'Education'], ['self', 'Self care'],
@@ -114,10 +118,11 @@ export function level(s: State, area?: AreaId): Level {
 export const stageIndex = (points: number, target: number) =>
   STAGES.findLastIndex(([f]) => points >= Math.round(f * target));
 
+/** Most important first; equal ones keep the order they were added. Done cards show the latest first. */
 export const cardsIn = (s: State, col: Column, today: string): [string, Card][] =>
   Object.entries(s.cards)
     .filter(([, c]) => c.col === col && (col !== 'done' || (c.day ?? '') >= shiftDay(today, -DONE_DAYS)))
-    .sort((a, b) => (col === 'done' ? b[1].at - a[1].at : a[1].at - b[1].at));
+    .sort((a, b) => (col === 'done' ? b[1].at - a[1].at : b[1].p - a[1].p || a[1].at - b[1].at));
 
 /* ---- changes: each returns a new state and leaves the old one alone ---- */
 export const editDay = (s: State, k: string, ch: Partial<Day>): State =>

@@ -44,10 +44,10 @@
     <label for="lesson">One thing I learned</label><textarea class="nes-textarea" id="lesson" rows="2" maxlength="600"></textarea>
   </section>
   <section id="v-board" hidden><h2>My board</h2>
-    <form class="nes-container box" id="addCard"><label for="cardT">What needs doing?</label><input class="nes-input" id="cardT" maxlength="140" autocomplete="off" placeholder="One small step"><p class="lab">Which column?</p><div id="cardArea"></div><p class="lab">Points when it's done</p><div id="cardPts"></div><button class="nes-btn is-success wide">Add card</button></form>
+    <form class="nes-container box" id="addCard"><label for="cardT">What needs doing?</label><input class="nes-input" id="cardT" maxlength="140" autocomplete="off" placeholder="One small step"><p class="lab">Which column?</p><div id="cardArea"></div><p class="lab">How important is it?</p><div id="cardPts"></div><button class="nes-btn is-success wide">Add card</button></form>
     <div class="two" id="seg"><button class="opt" data-v="area">By life area</button><button class="opt" data-v="flow">By progress</button></div>
     <div id="board"></div>
-    <p class="hint">Hold a card and drag it to another column, or use its button. You can have three cards in Doing at once, so you finish before you start more. Done cards clear off the board after a week and your points stay. Tap Change on a card to reword it, move it to another part of life or delete it.</p>
+    <p class="hint">Hold a card and drag it to another column, or use its button. The most important cards sit at the top and give the most points. You can have three cards in Doing at once, so you finish before you start more. Done cards clear off the board after a week and your points stay. Tap Change on a card to reword it, move it to another part of life or delete it.</p>
   </section>
   <section id="v-goals" hidden><h2>Big goals</h2><p>Points show your effort. These are your real results, in real numbers.</p>
     <p class="hint" id="goalNone">Add one goal to start. The one on your mind most is a good pick.</p>
@@ -64,14 +64,14 @@
     <h2>My one-tap buttons</h2><p class="hint">These are starter examples. Tap one to change its words or points.</p><div id="goalTapsWrap"><p>Working on big goals? This adds ready-made buttons for business, money, health and balance, both helpful ones and slip-ups. Yours stay as they are.</p><button class="nes-btn is-success wide" id="goalTaps">Add goal buttons</button></div><ul class="list" id="taps"></ul><button class="nes-btn is-success wide" id="newTap">Add a button</button>
     <h2>How levels work</h2><p>Every 200 points is a new level for you. Level 100 is the full way home. Each life area has its own level too, every 25 points. A level you reach is yours to keep, even if points come off later.</p>
     <h2>What is a full day?</h2><p>20 points is 100% of a day. It's only a guide: a low day costs you nothing, and you can go past 100%.</p>
-    <h2>How points work</h2><p>Good things add 1 to 5 points and unhelpful things take away 1 to 5, based on how they felt to you. Your total never drops below zero.</p>
+    <h2>How points work</h2><p>Good things add 1 to 5 points and unhelpful things take away 1 to 5, based on how they felt to you. To-dos on your board can give up to 20, based on how important they are. Your total never drops below zero.</p>
     <h2>Credits</h2><button class="nes-btn wide" id="showCredits">See who made the pieces</button>
   </section>
 </main>
 <nav aria-label="Sections" id="nav"></nav>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 <dialog id="up" aria-labelledby="upT"><h2 id="upT">Level up!</h2><div class="badge big"><small>LV</small><b></b></div><p></p><button class="nes-btn is-success wide" id="upOk">Keep going</button></dialog>
-<dialog id="edit" aria-labelledby="edT"><form><h2 id="edT"></h2><label for="edText">What is it?</label><input class="nes-input" id="edText" maxlength="200" autocomplete="off"><p class="lab">Which part of life?</p><div id="edArea"></div><div id="edPts"></div><div class="acts"><button class="nes-btn is-success">Save</button><button class="nes-btn" type="button" id="edBack">Move back</button><button class="nes-btn" type="button" id="edDel">Delete</button><button class="nes-btn" type="button" id="edCancel">Cancel</button></div></form></dialog>
+<dialog id="edit" aria-labelledby="edT"><form><h2 id="edT"></h2><label for="edText">What is it?</label><input class="nes-input" id="edText" maxlength="200" autocomplete="off"><p class="lab">Which part of life?</p><div id="edArea"></div><div id="edImpWrap"><p class="lab">How important is it?</p><div id="edImp"></div></div><div id="edPts"></div><div class="acts"><button class="nes-btn is-success">Save</button><button class="nes-btn" type="button" id="edBack">Move back</button><button class="nes-btn" type="button" id="edDel">Delete</button><button class="nes-btn" type="button" id="edCancel">Cancel</button></div></form></dialog>
 <dialog id="hello" aria-labelledby="heT"><form><h2 id="heT">Welcome home</h2><p>If you have points in the old app, type your total here so you keep them. Starting new? Leave it at 0.</p><label for="heN">My starting points</label><input class="nes-input" id="heN" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0"><button class="nes-btn is-success wide">Start walking</button><button class="nes-btn wide" type="button" id="heRestore">I have a back up file</button></form></dialog>
 <dialog id="goalBox" aria-labelledby="goalT"><form novalidate><h2 id="goalT"></h2>
   <div id="goalKindWrap"><p class="lab">What kind of goal?</p><div class="two" id="goalKinds"></div></div>

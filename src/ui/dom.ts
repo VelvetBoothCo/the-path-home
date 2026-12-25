@@ -1,4 +1,4 @@
-import { AREAS, feel, signed, type Area, type AreaId } from '../core/model';
+import { AREAS, CARD_MAX, feel, IMPORTANCE, signed, type Area, type AreaId } from '../core/model';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string) {
@@ -27,7 +27,19 @@ export function pointPicker(host: HTMLElement) {
     note.textContent = feel(sign * n);
   }
   kind.append(...kinds); row.append(...pts); host.append(kind, row, note); show();
-  return { goodOnly(on: boolean) { kind.hidden = on; if (on) { sign = 1; show(); } }, get: () => sign * n, set(p: number) { sign = p < 0 ? -1 : 1; n = Math.min(5, Math.abs(p) || 3); show(); } };
+  return { get: () => sign * n, set(p: number) { sign = p < 0 ? -1 : 1; n = Math.min(5, Math.abs(p) || 3); show(); } };
+}
+/** How important a to-do is. The number can be changed too, for anything in between. */
+export function importancePicker(host: HTMLElement) {
+  const own = el('label', 'own', 'Or my own number, 1 to ' + CARD_MAX), num = el('input', 'nes-input'), row = el('div', 'two');
+  num.type = 'number'; num.inputMode = 'numeric'; num.min = '1'; num.max = String(CARD_MAX); num.step = '1'; own.append(num);
+  const get = () => Math.min(CARD_MAX, Math.max(1, Math.round(Number(num.value)) || 3));
+  const bs = choice(IMPORTANCE, ([name]) => name, () => 'opt', ([, p]) => { num.value = String(p); show(); });
+  bs.forEach((b, i) => b.append(' ', el('b', '', signed(IMPORTANCE[i][1]))));
+  const show = () => press(bs, IMPORTANCE.findIndex(x => x[1] === Number(num.value)));
+  num.oninput = show; num.onchange = () => { num.value = String(get()); show(); };
+  num.value = '3'; row.append(...bs); host.append(row, own); show();
+  return { get, set(p: number) { num.value = String(p); show(); } };
 }
 export function areaPicker(host: HTMLElement) {
   let v: Area = 'health';

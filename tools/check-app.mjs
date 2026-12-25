@@ -21,7 +21,7 @@ try {
   await p.click(cd('dentist') + ' .nes-btn'); eq('finishing a card pays', await total(), 103);
   await p.click('#toast button'); eq('undo takes it back', await total(), 100);
   await p.click(cd('dentist') + ' .nes-btn'); eq('pays again', await total(), 103);
-  await p.click(cd('dentist') + ' .txt'); await p.click('#edPts .five button:nth-child(5)'); await p.click('#edit .is-success'); eq('changing a done card changes its points', await total(), 105);
+  await p.click(cd('dentist') + ' .txt'); await p.fill('#edImp input', '5'); await p.click('#edit .is-success'); eq('changing a done card changes its points', await total(), 105);
   /* further than one screen: hold the card at the top edge and the board scrolls along */
   await p.locator(cd('plants')).evaluate(e => e.scrollIntoView({ block: 'center' })); const from = await p.locator(cd('plants')).boundingBox(), top = () => p.locator('.drop[data-k=fin]').boundingBox();
   await p.mouse.move(from.x + 60, from.y + 14); await p.mouse.down(); await p.mouse.move(from.x + 70, from.y - 10, { steps: 4 }); await p.mouse.move(150, 12, { steps: 10 });
@@ -35,7 +35,7 @@ try {
   await p.click(cd('dentist') + ' .txt'); eq('Move back is offered', await p.isVisible('#edBack'), true); await p.click('#edBack'); eq('Move back takes points off', await total(), 100);
   await p.click(cd('dentist') + ' .nes-btn'); eq('done once more', await total(), 105);
   await tab('Today'); eq('Doing cards show on Today', await p.locator('#doing .pick').count(), 1);
-  await p.click('#pickBtn'); await p.click('#pickDone'); eq('Pick one for me finishes a card', await total(), 108);
+  await p.evaluate(r => { window.rnd = Math.random; Math.random = () => r; }, Number(process.argv[3] ?? 0.99)); await p.click('#pickBtn'); await p.evaluate(() => { Math.random = window.rnd; }); await p.click('#pickDone'); eq('Pick one for me finishes a card', await total(), 108);
   await p.click('.tap:has-text("Skipped an")'); await p.click('.tap:has-text("Stayed up")');
   await p.fill('#highlight', 'Tea in the sun'); await p.fill('#lesson', 'Start small');
   await p.click('#prev'); await p.click('.tap:has-text("Went for")'); await p.click('#next'); eq('typing and past day kept', await p.inputValue('#highlight') + (await total()), 'Tea in the sun113');
@@ -48,6 +48,12 @@ try {
   await tab('My path'); await p.click('#goalTaps'); eq('goal buttons added', await p.textContent('#toast span'), '17 buttons added to Today.'); await p.click('#toast button'); eq('adding them can be undone', await p.locator('#taps li').count(), 17);
   await p.click('#goalTaps'); eq('added once only', await p.isVisible('#goalTaps'), false); eq('all buttons there', await p.locator('#taps li').count(), 34);
   await tab('Today'); eq('slip-ups listed', await p.locator('#bad .tap').count(), 12); await p.click('.tap:has-text("Left a client")'); eq('a slip-up takes points', await total(), 110); await p.click('#toast button'); eq('and undoes too', await total(), 113); eq('Business has its buttons', await p.locator('.col.biz .tap').count(), 4); await p.click('.tap:has-text("Sent a quote")'); eq('a goal button pays', await total(), 118); await shot('today-goals', true); await p.click('.tap:has-text("Sent a quote")'); await p.click('#toast button'); eq('and undoes', await total(), 118);
+  await tab('Board'); await p.click('#seg button:nth-child(2)'); const before = Number(await total());
+  for (const [t, i] of [['Tiny thing', 'Small'], ['File my taxes', 'Must do'], ['Plan the week', 'Should do']]) { await p.fill('#cardT', t); await p.click(`#cardPts button:has-text("${i}")`); await p.click('#addCard .is-success'); }
+  const order = await p.locator('.drop[data-k=todo] .txt span').allInnerTexts(); eq('most important first', order.filter(t => /taxes|week|Tiny/.test(t)).join() + ' / ' + order[0], 'File my taxes,Plan the week,Tiny thing / File my taxes'); await p.waitForTimeout(1200); await shot('important', true);
+  await p.click(cd('taxes') + ' .nes-btn'); await p.click(cd('taxes') + ' .nes-btn'); eq('must do pays 10', await total(), before + 10);
+  await tab('Today'); await p.click('#list button:has-text("taxes")'); eq('finished to-do opens with importance', await p.isVisible('#edImp'), true); await p.fill('#edImp input', '12'); await p.click('#edit .is-success'); eq('my own number', await total(), before + 12); await tab('Board'); eq('card changed too', await p.locator(cd('taxes')).innerText().then(t => t.includes('12')), true);
+  await p.click(cd('taxes') + ' .txt'); await p.click('#edBack'); eq('moving back takes all of it off', await total(), before);
   await tab('Look back'); eq('two days listed', await p.locator('.past').count(), 2); await shot('lookback', true);
   await p.click('.past:nth-child(2)'); eq('opens the past day', await p.textContent('#dayName'), 'Yesterday');
   await tab('Goals'); const add = async (kind, name, now, target, by) => { await p.click('#newGoal'); await p.click(`#goalKinds button:has-text("${kind}")`); await p.fill('#gName', name); await p.fill('#gNow', now); if (target) await p.fill('#gTarget', target); await p.fill('#gBy', by); await p.click('#goalBox .is-success'); };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addEntry, cardsIn, dateKey, dayOf, daySum, defaults, editDay, level, moveCard, removeEntry, shiftDay, stageIndex, total, type Area, type State, dayPercent, emptyDay } from '../src/core/model';
+import { addEntry, cardsIn, dateKey, dayOf, daySum, defaults, editDay, level, moveCard, removeEntry, shiftDay, stageIndex, total, type Area, type State, dayPercent, emptyDay, importance } from '../src/core/model';
 
 const T = '2026-12-24';
 const fresh = (start = 0): State => ({ days: {}, cards: {}, me: { ...defaults(), start } });
@@ -87,4 +87,12 @@ it('counts 20 points as a full day', () => {
   const pct = (...ps: number[]) => dayPercent({ ...emptyDay(), entries: ps.map((p, i) => ({ id: 'e' + i, t: 'x', p, a: '', at: i })) });
   expect([pct(), pct(5), pct(5, 5, 5, 5), pct(5, 5, 5, 5, 5), pct(-3)]).toEqual([0, 25, 100, 125, 0]);
   expect(dayPercent({ ...emptyDay(), goalDone: true })).toBe(25);
+});
+
+it('puts the most important to-dos first, then the oldest', () => {
+  let s = withCards(4);
+  for (const [id, p] of [['c1', 3], ['c2', 10], ['c3', 1], ['c4', 10]] as const) s = { ...s, cards: { ...s.cards, [id]: { ...s.cards[id], p } } };
+  expect(cardsIn(s, 'todo', T).map(([id]) => id)).toEqual(['c2', 'c4', 'c1', 'c3']);
+  expect(total(moveCard(s, 'c2', 'done', T, 9)!)).toBe(10);
+  expect([20, 10, 8, 4, 2].map(importance)).toEqual(['Must do', 'Must do', 'Should do', 'Normal', 'Small']);
 });

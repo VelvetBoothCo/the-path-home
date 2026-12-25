@@ -1,8 +1,8 @@
 import Sortable from 'sortablejs';
-import { AREAS, cardsIn, DOING_LIMIT, editEntry, signed, uid, type Area, type Card, type Column, type State } from '../core/model';
+import { AREAS, cardsIn, DOING_LIMIT, editEntry, importance, signed, uid, type Area, type Card, type Column, type State } from '../core/model';
 import { move, today } from './actions';
 import { app, change } from './app';
-import { $, areaPicker, el, icon, pointPicker } from './dom';
+import { $, areaPicker, el, icon, importancePicker } from './dom';
 import { openEdit } from './edit';
 import { toast } from './feedback';
 import pencil from 'pixelarticons/svg/pencil.svg?raw';
@@ -10,7 +10,7 @@ import { areaBar } from './today';
 
 const NAMES: [Column, string][] = [['todo', 'To do'], ['doing', 'Doing'], ['done', 'Done']];
 const NEXT: Partial<Record<Column, [string, Column]>> = { todo: ['Start', 'doing'], doing: ['Done', 'done'] };
-const area = areaPicker($('cardArea')), pts = pointPicker($('cardPts')); pts.goodOnly(true);
+const area = areaPicker($('cardArea')), pts = importancePicker($('cardPts'));
 let view = localStorage.getItem('pathBoard') === 'flow' ? 'flow' : 'area', dragging = false, sorts: Sortable[] = [];
 
 $<HTMLFormElement>('addCard').onsubmit = e => {
@@ -18,13 +18,15 @@ $<HTMLFormElement>('addCard').onsubmit = e => {
   const i = $<HTMLInputElement>('cardT'), t = i.value.trim();
   if (!t) return i.focus();
   i.value = '';
+  if (matchMedia('(pointer:fine)').matches) i.focus(); // ready for the next one, without popping up a phone's keyboard
   change({ ...app.state, cards: { ...app.state.cards, ['c' + uid()]: { t, p: pts.get(), a: area.get(), col: 'todo', at: Date.now() } } });
+  toast('Added to your to-dos.');
 };
 const modes = [...$('seg').children] as HTMLButtonElement[];
 modes.forEach(b => (b.onclick = () => { view = b.dataset.v!; localStorage.setItem('pathBoard', view); drawBoard(); }));
 
 /** A finished card and its line on the path always match. */
-function editCard(id: string, ch: Partial<Pick<Card, 't' | 'p' | 'a'>>) {
+export function editCard(id: string, ch: Partial<Pick<Card, 't' | 'p' | 'a'>>) {
   const c = app.state.cards[id];
   if (!c) return;
   let s: State = app.state;
@@ -39,7 +41,7 @@ function removeCard(id: string) {
 }
 function openCard(id: string) {
   const c = app.state.cards[id];
-  if (c) openEdit('Change this card', c, (t, p, a) => editCard(id, { t, p, a }), { goodOnly: true, del: () => removeCard(id),
+  if (c) openEdit('Change this card', c, (t, p, a) => editCard(id, { t, p, a }), { card: true, del: () => removeCard(id),
     back: c.col === 'todo' ? undefined : () => move(id, c.col === 'done' ? 'doing' : 'todo') });
 }
 export function changeButton(id: string, name: string) {
@@ -52,7 +54,7 @@ function cardView([id, c]: [string, Card]) {
   w.dataset.id = id; b.lang = 'en';
   if (c.col === 'doing' && view === 'area') b.append(el('em', '', 'Doing'));
   if (c.col === 'done' && view === 'area') b.append(el('em', '', '✓ Done'));
-  b.append(el('span', '', c.t), el('b', 'plus', signed(c.p)));
+  b.append(el('span', '', c.t), el('b', 'plus', c.p > 5 ? `${signed(c.p)} ${importance(c.p)}` : signed(c.p)));
   b.onclick = () => openCard(id);
   w.append(b);
   if (next) { const n = el('button', 'nes-btn' + (c.col === 'doing' ? ' is-success' : ''), next[0]); n.setAttribute('aria-label', `${next[0]}: ${c.t}`); n.onclick = () => move(id, next[1]); w.append(n); }

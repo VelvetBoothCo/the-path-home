@@ -2,7 +2,7 @@ import { AREAS, areaOf, cardsIn, dayOf, dayPercent, daySum, FULL_DAY, editDay, e
 import { log as logTo, move, reward, today } from './actions';
 import { app, change } from './app';
 import { $, areaPicker, el, icon, pointPicker } from './dom';
-import { changeButton } from './board';
+import { changeButton, editCard } from './board';
 import { openEdit } from './edit';
 import { toast } from './feedback';
 import { autosave, flushText, setText } from './typing';
@@ -131,7 +131,8 @@ export function drawToday(force = false) {
   $('listTitle').textContent = now ? 'On the path today' : 'On the path that day';
   $('list').replaceChildren(...d.entries.map(e => {
     const li = el('li'), b = el('button'); b.append(el('span', '', e.t), el('b', e.p < 0 ? 'minus' : 'plus', signed(e.p)));
-    b.onclick = () => openEdit('Change this', { ...e, a: areaOf(e) }, (t, p, a) => change(editEntry(app.state, k, e.id, { t, p, a })), { del: () => change(removeEntry(app.state, k, e.id)) });
+    const card = !!app.state.cards[e.id.slice(1)] && e.id[0] === 'k'; // a finished to-do and its card change together
+    b.onclick = () => openEdit('Change this', { ...e, a: areaOf(e) }, (t, p, a) => (card ? editCard(e.id.slice(1), { t, p, a }) : change(editEntry(app.state, k, e.id, { t, p, a }))), { card: card || e.p > 5, del: () => change(removeEntry(app.state, k, e.id)) });
     li.append(b); return li;
   }).reverse());
   $('listHint').textContent = d.entries.length ? 'Tap anything to change or delete it.' : 'Everything you log shows up here.';
