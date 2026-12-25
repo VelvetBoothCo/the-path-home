@@ -31,9 +31,11 @@
     <div class="goal"><input class="nes-input" id="goal" maxlength="140" placeholder="Just one thing" autocomplete="off"><button class="nes-btn icon" id="goalTick" aria-pressed="false" aria-label="Goal done"></button></div>
     <div id="doing"></div>
     <h2>What did you do?</h2>
+    <button class="opt wide edits" id="editGood"></button><p class="hint" id="editHint" role="status" hidden>Tap any button to change or delete it. No points are given while you do this.</p>
     <div class="cols" id="good"></div>
     <div class="nes-container pick"><p id="pickText"></p><button class="nes-btn is-success" id="pickDone" hidden>I did it</button><button class="nes-btn" id="pickBtn"></button></div>
     <h2>Pulled me off the path</h2>
+    <button class="opt wide edits" id="editBad"></button>
     <div class="bad" id="bad"></div>
     <form class="nes-container box" id="add"><label for="what">Something else</label><input class="nes-input" id="what" maxlength="200" autocomplete="off" placeholder="Even small things count"><p class="lab">Which part of life?</p><div id="addArea"></div><div id="addPts"></div><button class="nes-btn is-success wide">Add it</button></form>
     <h2 id="listTitle"></h2><ul class="list" id="list"></ul><p class="hint" id="listHint"></p>
@@ -45,7 +47,7 @@
     <form class="nes-container box" id="addCard"><label for="cardT">What needs doing?</label><input class="nes-input" id="cardT" maxlength="140" autocomplete="off" placeholder="One small step"><p class="lab">Which column?</p><div id="cardArea"></div><p class="lab">Points when it's done</p><div id="cardPts"></div><button class="nes-btn is-success wide">Add card</button></form>
     <div class="two" id="seg"><button class="opt" data-v="area">By life area</button><button class="opt" data-v="flow">By progress</button></div>
     <div id="board"></div>
-    <p class="hint">Hold a card and drag it to another column, or use its button. You can have three cards in Doing at once, so you finish before you start more. Done cards clear off the board after a week and your points stay. Tap a card to change it.</p>
+    <p class="hint">Hold a card and drag it to another column, or use its button. You can have three cards in Doing at once, so you finish before you start more. Done cards clear off the board after a week and your points stay. Tap Change on a card to reword it, move it to another part of life or delete it.</p>
   </section>
   <section id="v-goals" hidden><h2>Big goals</h2><p>Points show your effort. These are your real results, in real numbers.</p>
     <p class="hint" id="goalNone">Add one goal to start. The one on your mind most is a good pick.</p>

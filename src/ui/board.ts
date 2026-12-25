@@ -2,8 +2,10 @@ import Sortable from 'sortablejs';
 import { AREAS, cardsIn, DOING_LIMIT, editEntry, signed, uid, type Area, type Card, type Column, type State } from '../core/model';
 import { move, today } from './actions';
 import { app, change } from './app';
-import { $, areaPicker, el, pointPicker } from './dom';
+import { $, areaPicker, el, icon, pointPicker } from './dom';
 import { openEdit } from './edit';
+import { toast } from './feedback';
+import pencil from 'pixelarticons/svg/pencil.svg?raw';
 import { areaBar } from './today';
 
 const NAMES: [Column, string][] = [['todo', 'To do'], ['doing', 'Doing'], ['done', 'Done']];
@@ -29,7 +31,21 @@ function editCard(id: string, ch: Partial<Pick<Card, 't' | 'p' | 'a'>>) {
   if (c.col === 'done' && c.day && s.days[c.day]) s = editEntry(s, c.day, 'k' + id, ch);
   change({ ...s, cards: { ...s.cards, [id]: { ...c, ...ch } } });
 }
-function removeCard(id: string) { const { [id]: _, ...cards } = app.state.cards; change({ ...app.state, cards }); }
+function removeCard(id: string) {
+  const { [id]: gone, ...cards } = app.state.cards;
+  if (!gone) return;
+  change({ ...app.state, cards });
+  toast('Card deleted.', () => change({ ...app.state, cards: { ...app.state.cards, [id]: gone } }));
+}
+function openCard(id: string) {
+  const c = app.state.cards[id];
+  if (c) openEdit('Change this card', c, (t, p, a) => editCard(id, { t, p, a }), { goodOnly: true, del: () => removeCard(id),
+    back: c.col === 'todo' ? undefined : () => move(id, c.col === 'done' ? 'doing' : 'todo') });
+}
+export function changeButton(id: string, name: string) {
+  const b = el('button', 'chg'); b.append(icon(pencil), 'Change'); b.setAttribute('aria-label', 'Change: ' + name); b.onclick = () => openCard(id);
+  return b;
+}
 
 function cardView([id, c]: [string, Card]) {
   const w = el('div', `card is-${c.col} ${c.a}`), b = el('button', 'txt'), next = NEXT[c.col];
@@ -37,10 +53,10 @@ function cardView([id, c]: [string, Card]) {
   if (c.col === 'doing' && view === 'area') b.append(el('em', '', 'Doing'));
   if (c.col === 'done' && view === 'area') b.append(el('em', '', '✓ Done'));
   b.append(el('span', '', c.t), el('b', 'plus', signed(c.p)));
-  b.onclick = () => openEdit('Change this card', c, (t, p, a) => editCard(id, { t, p, a }), { goodOnly: true, del: () => removeCard(id),
-    back: c.col === 'todo' ? undefined : () => move(id, c.col === 'done' ? 'doing' : 'todo') });
+  b.onclick = () => openCard(id);
   w.append(b);
   if (next) { const n = el('button', 'nes-btn' + (c.col === 'doing' ? ' is-success' : ''), next[0]); n.setAttribute('aria-label', `${next[0]}: ${c.t}`); n.onclick = () => move(id, next[1]); w.append(n); }
+  w.append(changeButton(id, c.t));
   return w;
 }
 export function drawBoard() {

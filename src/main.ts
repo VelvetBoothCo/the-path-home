@@ -16,7 +16,7 @@ import { drawBoard } from './ui/board';
 import { back as lookBack, drawBack } from './ui/lookback';
 import { drawGoals } from './ui/goals';
 import { chooseBackup, drawPath } from './ui/mypath';
-import { drawToday, go, newDay } from './ui/today';
+import { drawToday, go, newDay, stopEditing } from './ui/today';
 import { flushText } from './ui/typing';
 import { keepUpToDate } from './ui/update';
 import home from 'pixelarticons/svg/sun.svg?raw';
@@ -33,7 +33,7 @@ const drawTab = () => TABS.find(t => t[0] === tab)![3]();
 const tabButtons = TABS.map(([id, name, svg]) => { const b = el('button'); b.append(icon(svg), el('span', '', name)); b.onclick = () => show(id); return b; });
 $('nav').append(...tabButtons);
 function show(id: typeof tab) {
-  flushText(); tab = id;
+  flushText(); tab = id; stopEditing();
   TABS.forEach(([t], i) => { $('v-' + t).hidden = t !== id; if (t === id) tabButtons[i].setAttribute('aria-current', 'page'); else tabButtons[i].removeAttribute('aria-current'); });
   drawTab();
   const y = $('v-' + id).getBoundingClientRect().top;

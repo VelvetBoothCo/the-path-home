@@ -39,6 +39,11 @@ try {
   await p.click('.tap:has-text("Skipped an")'); await p.click('.tap:has-text("Stayed up")');
   await p.fill('#highlight', 'Tea in the sun'); await p.fill('#lesson', 'Start small');
   await p.click('#prev'); await p.click('.tap:has-text("Went for")'); await p.click('#next'); eq('typing and past day kept', await p.inputValue('#highlight') + (await total()), 'Tea in the sun113');
+  await p.click('#editGood'); await p.click('.tap:has-text("Read for 10")'); await p.fill('#edText', 'Read for 20 minutes'); await p.click('#edit .is-success'); eq('a button can be reworded on Today', await p.locator('.tap:has-text("Read for 20")').count(), 1);
+  await p.click('#bad .tap:has-text("Lost time")'); await p.click('#edDel'); eq('and deleted', await p.locator('#bad .tap').count(), 3); await p.click('#toast button'); eq('and brought back', await p.locator('#bad .tap').first().innerText().then(t => t.includes('Lost time')), true);
+  eq('changing gives no points', await total(), 113); await shot('editing', true); await p.click('#editBad'); eq('done changing', await p.isVisible('#editHint'), false);
+  await p.click('#doing .chg'); await p.fill('#edText', 'Read chapter three'); await p.click('#edit .is-success'); eq('Doing card reworded on Today', await p.locator('#doing :text("chapter three")').count() > 0, true);
+  await tab('Board'); await p.click(cd('hair') + ' .chg'); await p.fill('#edText', 'Wash my car'); await p.click('#edit .is-success'); await p.click(cd('my car') + ' .chg'); await p.click('#edDel'); eq('card deleted', await p.locator(cd('my car')).count(), 0); await p.click('#toast button'); eq('card brought back', await p.locator(cd('my car')).count(), 1); await shot('board-change', true); await tab('Today');
   eq('daily bar', await p.textContent('#dayPct'), '10 of 20 points, 50%');
   await tab('My path'); await p.click('#goalTaps'); eq('goal buttons added', await p.textContent('#toast span'), '17 buttons added to Today.'); await p.click('#toast button'); eq('adding them can be undone', await p.locator('#taps li').count(), 17);
   await p.click('#goalTaps'); eq('added once only', await p.isVisible('#goalTaps'), false); eq('all buttons there', await p.locator('#taps li').count(), 34);

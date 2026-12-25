@@ -1,12 +1,11 @@
 import { makeBackup, readBackup } from '../core/backup';
-import { areaOf, HOME_LEVELS, missingGoalTaps, signed, stageIndex, STAGES, TARGETS, total } from '../core/model';
+import { HOME_LEVELS, missingGoalTaps, signed, stageIndex, STAGES, TARGETS, total } from '../core/model';
 import { CREDITS } from '../credits';
 import { today } from './actions';
 import { app, change, replace } from './app';
 import { $, el } from './dom';
-import { openEdit } from './edit';
 import { toast } from './feedback';
-import { newTap } from './today';
+import { editTap, newTap } from './today';
 import { autosave, flushText, setText } from './typing';
 
 const setMe = (ch: Partial<typeof app.state.me>) => change({ ...app.state, me: { ...app.state.me, ...ch } });
@@ -66,7 +65,7 @@ export function drawPath(force = false) {
   $('goalTapsWrap').hidden = !missingGoalTaps(me.taps).length;
   $('taps').replaceChildren(...me.taps.map(x => {
     const li = el('li'), b = el('button'); b.append(el('span', '', x.t), el('b', x.p < 0 ? 'minus' : 'plus', signed(x.p)));
-    b.onclick = () => openEdit('Change button', { ...x, a: areaOf(x) }, (t, p, a) => setMe({ taps: app.state.me.taps.map(y => (y.id === x.id ? { ...y, t, p, a } : y)) }), { del: () => setMe({ taps: app.state.me.taps.filter(y => y.id !== x.id) }) });
+    b.onclick = () => editTap(x);
     li.append(b); return li;
   }));
 }

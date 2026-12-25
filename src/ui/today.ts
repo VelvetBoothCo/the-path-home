@@ -2,6 +2,7 @@ import { AREAS, areaOf, cardsIn, dayOf, dayPercent, daySum, FULL_DAY, editDay, e
 import { log as logTo, move, reward, today } from './actions';
 import { app, change } from './app';
 import { $, areaPicker, el, icon, pointPicker } from './dom';
+import { changeButton } from './board';
 import { openEdit } from './edit';
 import { toast } from './feedback';
 import { autosave, flushText, setText } from './typing';
@@ -10,6 +11,7 @@ import right from 'pixelarticons/svg/chevron-right.svg?raw';
 import check from 'pixelarticons/svg/check.svg?raw';
 import plus from 'pixelarticons/svg/plus.svg?raw';
 import coins from 'pixelarticons/svg/coins.svg?raw';
+import pencil from 'pixelarticons/svg/pencil.svg?raw';
 import briefcase from 'pixelarticons/svg/briefcase.svg?raw';
 import heart from 'pixelarticons/svg/heart.svg?raw';
 import book from 'pixelarticons/svg/book-open.svg?raw';
@@ -72,9 +74,23 @@ export function areaBar(a: AreaId) {
   bar.setAttribute('aria-hidden', 'true');
   return w;
 }
+const setTaps = (taps: Tap[]) => change({ ...app.state, me: { ...app.state.me, taps } });
+export function editTap(x: Tap) {
+  openEdit('Change button', { ...x, a: areaOf(x) }, (t, p, a) => setTaps(app.state.me.taps.map(y => (y.id === x.id ? { ...y, t, p, a } : y))), { del: () => {
+    const at = app.state.me.taps.findIndex(y => y.id === x.id);
+    setTaps(app.state.me.taps.filter(y => y.id !== x.id));
+    toast('Button deleted.', () => setTaps(app.state.me.taps.toSpliced(at, 0, x)));
+  } });
+}
+/** While this is on, tapping a button on Today changes it instead of giving points. */
+let editing = false;
+export const stopEditing = () => { editing = false; };
+const toggles = [$('editGood'), $('editBad')];
+toggles.forEach(b => (b.onclick = () => { editing = !editing; drawToday(); }));
 function tapButton(x: Tap) {
   const b = el('button', 'nes-btn tap'); b.append(el('span', '', x.t), el('b', x.p < 0 ? 'minus' : 'plus', signed(x.p)));
-  b.onclick = () => log(x.t, x.p, areaOf(x));
+  b.onclick = () => (editing ? editTap(x) : log(x.t, x.p, areaOf(x)));
+  if (editing) { b.classList.add('editing'); b.lastElementChild!.replaceWith(icon(pencil)); b.setAttribute('aria-label', 'Change button: ' + x.t); }
   return b;
 }
 export function drawToday(force = false) {
@@ -92,9 +108,11 @@ export function drawToday(force = false) {
   const doing = now ? cardsIn(s, 'doing', today()) : [];
   $('doing').replaceChildren(...(doing.length ? [el('h2', '', 'Doing now')] : []), ...doing.map(([id, c]) => {
     const w = el('div', `nes-container pick ${c.a}`), p = el('p', '', c.t + ' '), b = el('button', 'nes-btn is-success', 'Done');
-    p.append(el('b', 'plus', signed(c.p))); b.setAttribute('aria-label', 'Done: ' + c.t); b.onclick = () => move(id, 'done'); w.append(p, b); return w;
+    p.append(el('b', 'plus', signed(c.p))); b.setAttribute('aria-label', 'Done: ' + c.t); b.onclick = () => move(id, 'done'); w.append(p, b, changeButton(id, c.t)); return w;
   }));
 
+  toggles.forEach(b => { b.textContent = editing ? 'Done changing' : 'Change my buttons'; b.setAttribute('aria-pressed', String(editing)); });
+  $('editHint').hidden = !editing;
   const taps = goodTaps(), groups: [Area, string][] = [...AREAS];
   if (taps.some(x => !areaOf(x))) groups.push(['', 'Everything else']);
   $('good').replaceChildren(...groups.map(([a, name]) => {
