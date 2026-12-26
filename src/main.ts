@@ -36,8 +36,8 @@ function show(id: typeof tab) {
   flushText(); tab = id; stopEditing();
   TABS.forEach(([t], i) => { $('v-' + t).hidden = t !== id; if (t === id) tabButtons[i].setAttribute('aria-current', 'page'); else tabButtons[i].removeAttribute('aria-current'); });
   drawTab();
-  const y = $('v-' + id).getBoundingClientRect().top;
-  if (y < 0) scrollBy(0, y - 20);
+  /* Today opens with the picture; the other screens open right at their own content */
+  if (id === 'today') scrollTo(0, 0); else $('v-' + id).scrollIntoView({ block: 'start' });
 }
 $('seeAll').onclick = () => { show('board'); $('board').scrollIntoView({ block: 'start' }); };
 lookBack.open = k => { show('today'); go(k); $('v-today').scrollIntoView({ block: 'start' }); };

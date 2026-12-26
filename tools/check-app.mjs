@@ -54,7 +54,7 @@ try {
   await p.click(cd('taxes') + ' .nes-btn'); await p.click(cd('taxes') + ' .nes-btn'); eq('must do pays 10', await total(), before + 10);
   await tab('Today'); await p.click('#list button:has-text("taxes")'); eq('finished to-do opens with importance', await p.isVisible('#edImp'), true); await p.fill('#edImp input', '12'); await p.click('#edit .is-success'); eq('my own number', await total(), before + 12); await tab('Board'); eq('card changed too', await p.locator(cd('taxes')).innerText().then(t => t.includes('12')), true);
   await p.click(cd('taxes') + ' .txt'); await p.click('#edBack'); eq('moving back takes all of it off', await total(), before);
-  await tab('Look back'); eq('two days listed', await p.locator('.past').count(), 2); await shot('lookback', true);
+  await tab('Look back'); eq('summary waits for three days', await p.locator('#sum h3').allInnerTexts(), 'Not enough to go on yet'); eq('two days listed', await p.locator('.past').count(), 2); await shot('lookback', true);
   await p.click('.past:nth-child(2)'); eq('opens the past day', await p.textContent('#dayName'), 'Yesterday');
   await tab('Goals'); const add = async (kind, name, now, target, by) => { await p.click('#newGoal'); await p.click(`#goalKinds button:has-text("${kind}")`); await p.fill('#gName', name); await p.fill('#gNow', now); if (target) await p.fill('#gTarget', target); await p.fill('#gBy', by); await p.click('#goalBox .is-success'); };
   const Y = new Date().getFullYear() + 2;
