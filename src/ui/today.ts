@@ -1,8 +1,8 @@
-import { AREAS, areaOf, cardsIn, dayOf, dayPercent, daySum, FULL_DAY, editDay, editEntry, level, removeEntry, shiftDay, signed, toDate, uid, type Area, type AreaId, type Tap } from '../core/model';
+import { AREAS, areaOf, cardsIn, dailyCount, dayOf, dayPercent, daySum, FULL_DAY, editDay, editEntry, importance, level, removeEntry, shiftDay, signed, toDate, todosForToday, uid, type Area, type AreaId, type Tap } from '../core/model';
 import { log as logTo, move, reward, today } from './actions';
 import { app, change } from './app';
 import { $, areaPicker, el, icon, pointPicker } from './dom';
-import { changeButton, editCard } from './board';
+import { changeButton, editCard, newCard } from './board';
 import { openEdit } from './edit';
 import { toast } from './feedback';
 import { autosave, flushText, setText } from './typing';
@@ -49,6 +49,8 @@ $('prev').append(icon(left)); $('next').append(icon(right));
 $('prev').onclick = () => go(shiftDay(current(), -1));
 $('next').onclick = () => go(shiftDay(current(), 1));
 export function newDay() { pickId = null; flushText(); drawToday(true); }
+
+$('newTodo').onclick = () => newCard();
 
 const goodTaps = () => app.state.me.taps.filter(x => x.p > 0);
 const picked = () => {
@@ -105,11 +107,18 @@ export function drawToday(force = false) {
   for (const f of ['goal', 'highlight', 'lesson'] as const) setText(f, d[f], force);
   $('goalTick').setAttribute('aria-pressed', String(d.goalDone));
 
-  const doing = now ? cardsIn(s, 'doing', today()) : [];
-  $('doing').replaceChildren(...(doing.length ? [el('h2', '', 'Doing now')] : []), ...doing.map(([id, c]) => {
-    const w = el('div', `nes-container pick ${c.a}`), p = el('p', '', c.t + ' '), b = el('button', 'nes-btn is-success', 'Done');
-    p.append(el('b', 'plus', signed(c.p))); b.setAttribute('aria-label', 'Done: ' + c.t); b.onclick = () => move(id, 'done'); w.append(p, b, changeButton(id, c.t)); return w;
-  }));
+  $('todos').hidden = !now;
+  if (now) {
+    const { show, more } = todosForToday(s, today()), every = dailyCount(s, today());
+    $('todoNote').textContent = every.all ? `Every-day to-dos done: ${every.done} of ${every.all}` : show.length ? '' : 'Nothing here yet. Add one small thing.';
+    $('doing').replaceChildren(...show.map(([id, c]) => {
+      const w = el('div', `nes-container pick ${c.a}`), p = el('p', '', c.t + ' '), b = el('button', 'nes-btn is-success', 'Done');
+      const tags = [c.p > 5 && importance(c.p), c.col === 'doing' && 'Doing', c.daily && 'Every day'].filter(Boolean).join(', ');
+      p.append(el('b', 'plus', signed(c.p))); if (tags) p.append(el('small', '', tags));
+      b.setAttribute('aria-label', 'Done: ' + c.t); b.onclick = () => move(id, 'done'); w.append(p, b, changeButton(id, c.t)); return w;
+    }));
+    $('seeAll').hidden = !more; $('seeAll').textContent = `See ${more} more on my Board`;
+  }
 
   toggles.forEach(b => { b.textContent = editing ? 'Done changing' : 'Change my buttons'; b.setAttribute('aria-pressed', String(editing)); });
   $('editHint').hidden = !editing;
@@ -131,7 +140,7 @@ export function drawToday(force = false) {
   $('listTitle').textContent = now ? 'On the path today' : 'On the path that day';
   $('list').replaceChildren(...d.entries.map(e => {
     const li = el('li'), b = el('button'); b.append(el('span', '', e.t), el('b', e.p < 0 ? 'minus' : 'plus', signed(e.p)));
-    const card = !!app.state.cards[e.id.slice(1)] && e.id[0] === 'k'; // a finished to-do and its card change together
+    const c = e.id[0] === 'k' ? app.state.cards[e.id.slice(1)] : undefined, card = c?.col === 'done' && c.day === k; // a finished to-do and its card change together
     b.onclick = () => openEdit('Change this', { ...e, a: areaOf(e) }, (t, p, a) => (card ? editCard(e.id.slice(1), { t, p, a }) : change(editEntry(app.state, k, e.id, { t, p, a }))), { card: card || e.p > 5, del: () => change(removeEntry(app.state, k, e.id)) });
     li.append(b); return li;
   }).reverse());

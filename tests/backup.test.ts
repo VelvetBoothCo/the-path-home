@@ -4,7 +4,7 @@ import { addEntry, defaults, editDay, moveCard, total, type State } from '../src
 
 const T = '2026-12-24';
 const full = (): State => {
-  let s: State = { days: {}, cards: { c1: { t: 'Call', p: 4, a: 'edu', col: 'todo', at: 1 }, c2: { t: 'Tidy', p: 1, a: '', col: 'todo', at: 2 } }, me: { ...defaults(), start: 120, future: 'Rested "me" 🌙', target: 9800, sound: false, goals: [{ id: 'g', kind: 'save', t: 'Trip', start: 100, now: 250.5, target: 900, by: '2027-06-01', updated: T }] } };
+  let s: State = { days: {}, cards: { c1: { t: 'Call', p: 4, a: 'edu', col: 'todo', at: 1 }, c2: { t: 'Tidy', p: 1, a: '', col: 'todo', at: 2, daily: true } }, me: { ...defaults(), start: 120, future: 'Rested "me" 🌙', target: 9800, sound: false, goals: [{ id: 'g', kind: 'save', t: 'Trip', start: 100, now: 250.5, target: 900, by: '2027-06-01', updated: T }] } };
   s = addEntry(s, T, { id: 'a', t: 'Scrolled', p: -2, a: 'self', at: 3 });
   s = editDay(s, T, { goal: 'One thing', goalDone: true, highlight: 'Sun', lesson: 'Rest' });
   return moveCard(s, 'c1', 'done', T, 4)!;

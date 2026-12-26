@@ -7,7 +7,7 @@ export type Column = 'todo' | 'doing' | 'done';
 
 export interface Entry { id: string; t: string; p: number; a: Area; at: number }
 export interface Day { goal: string; goalDone: boolean; highlight: string; lesson: string; entries: Entry[] }
-export interface Card { t: string; p: number; a: Area; col: Column; at: number; day?: string }
+export interface Card { t: string; p: number; a: Area; col: Column; at: number; day?: string; daily?: boolean }
 export interface Tap { id: string; t: string; p: number; a: Area }
 export interface Settings { future: string; target: number; taps: Tap[]; start: number; sound: boolean; goals: Goal[] }
 export interface State { days: Record<string, Day>; cards: Record<string, Card>; me: Settings }
@@ -132,6 +132,24 @@ export const removeEntry = (s: State, k: string, id: string) =>
   editDay(s, k, { entries: dayOf(s, k).entries.filter(e => e.id !== id) });
 export const editEntry = (s: State, k: string, id: string, ch: Partial<Entry>) =>
   editDay(s, k, { entries: dayOf(s, k).entries.map(e => (e.id === id ? { ...e, ...ch } : e)) });
+
+/** Every-day to-dos go back to To do when a new day starts. What they earned stays on the day they were done. */
+export function freshDay(s: State, today: string): State {
+  const back = Object.entries(s.cards).filter(([, c]) => c.daily && (c.col === 'done' ? (c.day ?? '') < today : c.col === 'doing' && dateKey(new Date(c.at)) < today));
+  if (!back.length) return s;
+  return { ...s, cards: { ...s.cards, ...Object.fromEntries(back.map(([id, { day: _, ...c }]) => [id, { ...c, col: 'todo' as const }])) } };
+}
+/** How many every-day to-dos are done today, out of how many. */
+export function dailyCount(s: State, today: string) {
+  const all = Object.values(s.cards).filter(c => c.daily);
+  return { all: all.length, done: all.filter(c => c.col === 'done' && c.day === today).length };
+}
+/** What Today shows: everything started or due every day, topped up to five with the rest. Most important first. */
+export function todosForToday(s: State, today: string) {
+  const open = [...cardsIn(s, 'doing', today), ...cardsIn(s, 'todo', today)], must = open.filter(([, c]) => c.daily || c.col === 'doing');
+  const rest = open.filter(x => !must.includes(x)), show = [...must, ...rest.slice(0, Math.max(0, 5 - must.length))];
+  return { show: show.sort((a, b) => b[1].p - a[1].p), more: open.length - show.length };
+}
 
 /** Finishing a card logs its points on today's path. Moving it back takes them off again. Null means Doing is full. */
 export function moveCard(s: State, id: string, to: Column, today: string, now: number): State | null {

@@ -10,7 +10,7 @@ p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 
 const total = () => p.textContent('#total'), tab = n => p.click(`#nav button:has-text("${n}")`);
 const shot = async (n, full) => { await p.evaluate(() => { document.getElementById('toast').hidden = true; }); await p.screenshot({ path: `${out}/${n}.png`, fullPage: !!full }); };
 const drag = async (from, to) => { const box = async s => { const h = p.locator(s).first(); await h.scrollIntoViewIfNeeded(); return h.boundingBox(); }; await box(to); const a = await box(from), z = await p.locator(to).first().boundingBox();
-  await p.mouse.move(a.x + a.width / 2, a.y + 14); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 12, a.y + 24, { steps: 4 }); await p.mouse.move(z.x + z.width / 2, z.y + 40, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(350); };
+  await p.mouse.move(a.x + a.width / 2, a.y + 14); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 12, a.y + 24, { steps: 4 }); await p.mouse.move(z.x + z.width / 2, z.y + 40, { steps: 12 }); await p.waitForTimeout(150); await p.mouse.move(z.x + z.width / 2 + 3, z.y + 43); await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(350); };
 try {
   await p.goto('http://localhost:4173/'); await p.fill('#heN', '100'); await p.click('#hello .is-success');
   await tab('Board');
@@ -30,11 +30,11 @@ try {
   await p.evaluate(() => scrollTo(0, 0)); await p.locator('#seg').scrollIntoViewIfNeeded(); await shot('board-area', true);
   await p.click('#seg button:nth-child(2)');
   await drag(cd('invoice'), '.drop[data-k=done]'); eq('drag to Done pays', await total(), 108);
-  await drag(cd('invoice'), '.drop[data-k=todo]'); eq('drag back takes points off', await total(), 105);
+  await drag(cd('invoice'), '.drop[data-k=todo]'); eq('drag back takes points off', await total(), 105); eq('and lands in To do', await p.locator('.drop[data-k=todo] ' + cd('invoice')).count(), 1);
   await p.waitForTimeout(300); await shot('board-flow', true);
   await p.click(cd('dentist') + ' .txt'); eq('Move back is offered', await p.isVisible('#edBack'), true); await p.click('#edBack'); eq('Move back takes points off', await total(), 100);
   await p.click(cd('dentist') + ' .nes-btn'); eq('done once more', await total(), 105);
-  await tab('Today'); eq('Doing cards show on Today', await p.locator('#doing .pick').count(), 1);
+  await tab('Today'); eq('Doing cards show on Today', await p.locator('#doing .pick:has-text("Doing")').count(), 1);
   await p.evaluate(r => { window.rnd = Math.random; Math.random = () => r; }, Number(process.argv[3] ?? 0.99)); await p.click('#pickBtn'); await p.evaluate(() => { Math.random = window.rnd; }); await p.click('#pickDone'); eq('Pick one for me finishes a card', await total(), 108);
   await p.click('.tap:has-text("Skipped an")'); await p.click('.tap:has-text("Stayed up")');
   await p.fill('#highlight', 'Tea in the sun'); await p.fill('#lesson', 'Start small');
@@ -42,7 +42,7 @@ try {
   await p.click('#editGood'); await p.click('.tap:has-text("Read for 10")'); await p.fill('#edText', 'Read for 20 minutes'); await p.click('#edit .is-success'); eq('a button can be reworded on Today', await p.locator('.tap:has-text("Read for 20")').count(), 1);
   await p.click('#bad .tap:has-text("Lost time")'); await p.click('#edDel'); eq('and deleted', await p.locator('#bad .tap').count(), 3); await p.click('#toast button'); eq('and brought back', await p.locator('#bad .tap').first().innerText().then(t => t.includes('Lost time')), true);
   eq('changing gives no points', await total(), 113); await shot('editing', true); await p.click('#editBad'); eq('done changing', await p.isVisible('#editHint'), false);
-  await p.click('#doing .chg'); await p.fill('#edText', 'Read chapter three'); await p.click('#edit .is-success'); eq('Doing card reworded on Today', await p.locator('#doing :text("chapter three")').count() > 0, true);
+  await p.click('#doing .pick:has-text("chapter") .chg'); await p.fill('#edText', 'Read chapter three'); await p.click('#edit .is-success'); eq('Doing card reworded on Today', await p.locator('#doing :text("chapter three")').count() > 0, true);
   await tab('Board'); await p.click(cd('hair') + ' .chg'); await p.fill('#edText', 'Wash my car'); await p.click('#edit .is-success'); await p.click(cd('my car') + ' .chg'); await p.click('#edDel'); eq('card deleted', await p.locator(cd('my car')).count(), 0); await p.click('#toast button'); eq('card brought back', await p.locator(cd('my car')).count(), 1); await shot('board-change', true); await tab('Today');
   eq('daily bar', await p.textContent('#dayPct'), '10 of 20 points, 50%');
   await tab('My path'); await p.click('#goalTaps'); eq('goal buttons added', await p.textContent('#toast span'), '17 buttons added to Today.'); await p.click('#toast button'); eq('adding them can be undone', await p.locator('#taps li').count(), 17);

@@ -41,6 +41,14 @@ export function importancePicker(host: HTMLElement) {
   num.value = '3'; row.append(...bs); host.append(row, own); show();
   return { get, set(p: number) { num.value = String(p); show(); } };
 }
+export function dailyToggle(host: HTMLElement) {
+  let on = false;
+  const b = el('button', 'opt wide'); b.type = 'button';
+  const show = () => { b.textContent = on ? '✓ Every day' : 'Do this every day'; b.setAttribute('aria-pressed', String(on)); };
+  b.onclick = () => { on = !on; show(); };
+  host.append(b); show();
+  return { get: () => on, set(v: boolean) { on = v; show(); } };
+}
 export function areaPicker(host: HTMLElement) {
   let v: Area = 'health';
   const w = el('div', 'two'), bs = choice(AREAS, a => a[1], a => 'opt ' + a[0], a => { v = a[0]; show(); });

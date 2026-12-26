@@ -1,11 +1,13 @@
 /** Things you can do from more than one screen. Each one offers Undo. */
-import { addEntry, dateKey, feel, moveCard, removeEntry, signed, uid, type Area, type Column } from '../core/model';
+import { addEntry, dateKey, feel, freshDay, moveCard, removeEntry, signed, uid, type Area, type Column } from '../core/model';
 import { play } from '../core/sound';
 import { app, change } from './app';
 import { burst, toast } from './feedback';
 import { hop } from './scene';
 
 export const today = () => dateKey(new Date());
+/** Brings every-day to-dos back when the day has changed. */
+export const rollOver = () => change(freshDay(app.state, today()));
 export function reward(p: number) {
   if (p > 0) { play('coin', app.state.me.sound); burst(6 + p * 4); }
   hop(p);

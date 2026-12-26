@@ -11,7 +11,7 @@ import { $, el, icon } from './ui/dom';
 import { levelUp } from './ui/feedback';
 import { drawScene } from './ui/scene';
 import { loadArt } from './ui/tiles';
-import { today } from './ui/actions';
+import { rollOver, today } from './ui/actions';
 import { drawBoard } from './ui/board';
 import { back as lookBack, drawBack } from './ui/lookback';
 import { drawGoals } from './ui/goals';
@@ -39,9 +39,12 @@ function show(id: typeof tab) {
   const y = $('v-' + id).getBoundingClientRect().top;
   if (y < 0) scrollBy(0, y - 20);
 }
+$('seeAll').onclick = () => { show('board'); $('board').scrollIntoView({ block: 'start' }); };
 lookBack.open = k => { show('today'); go(k); $('v-today').scrollIntoView({ block: 'start' }); };
 
 function draw() {
+  const before = app.state; rollOver();
+  if (app.state !== before) return; // that change has drawn everything already
   const { me } = app.state, t = total(app.state), si = stageIndex(t, me.target), l = level(app.state);
   $('total').textContent = t.toLocaleString('en-US');
   $('ofTarget').textContent = `of ${me.target.toLocaleString('en-US')}`;
@@ -66,7 +69,7 @@ keepUpToDate();
 let day = today();
 const tick = () => {
   if (document.hidden) return flushText();
-  if (today() !== day && !document.querySelector('dialog[open]')) { day = today(); newDay(); drawTab(); }
+  if (today() !== day && !document.querySelector('dialog[open]')) { day = today(); rollOver(); newDay(); drawTab(); }
 };
 document.addEventListener('visibilitychange', () => { tick(); if (!document.hidden) void reload(); });
 addEventListener('pagehide', flushText);

@@ -34,6 +34,7 @@ export function readBackup(text: string): State {
     const c = obj(v), col = str(c.col) as Column;
     if (!/^c\w+$/.test(k) || !['todo', 'doing', 'done'].includes(col)) bad();
     const card: Card = { t: str(c.t), p: num(c.p, 1, CARD_MAX), a: area(c.a), col, at: num(c.at) };
+    if (c.daily !== undefined && bool(c.daily)) card.daily = true;
     if (c.day !== undefined) card.day = isDay(str(c.day)) ? str(c.day) : bad();
     if (col === 'done' && !card.day) bad();
     return [k, card];

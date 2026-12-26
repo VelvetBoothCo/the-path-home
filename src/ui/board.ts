@@ -2,7 +2,7 @@ import Sortable from 'sortablejs';
 import { AREAS, cardsIn, DOING_LIMIT, editEntry, importance, signed, uid, type Area, type Card, type Column, type State } from '../core/model';
 import { move, today } from './actions';
 import { app, change } from './app';
-import { $, areaPicker, el, icon, importancePicker } from './dom';
+import { $, areaPicker, dailyToggle, el, icon, importancePicker } from './dom';
 import { openEdit } from './edit';
 import { toast } from './feedback';
 import pencil from 'pixelarticons/svg/pencil.svg?raw';
@@ -10,7 +10,7 @@ import { areaBar } from './today';
 
 const NAMES: [Column, string][] = [['todo', 'To do'], ['doing', 'Doing'], ['done', 'Done']];
 const NEXT: Partial<Record<Column, [string, Column]>> = { todo: ['Start', 'doing'], doing: ['Done', 'done'] };
-const area = areaPicker($('cardArea')), pts = importancePicker($('cardPts'));
+const area = areaPicker($('cardArea')), pts = importancePicker($('cardPts')), every = dailyToggle($('cardDaily'));
 let view = localStorage.getItem('pathBoard') === 'flow' ? 'flow' : 'area', dragging = false, sorts: Sortable[] = [];
 
 $<HTMLFormElement>('addCard').onsubmit = e => {
@@ -19,19 +19,26 @@ $<HTMLFormElement>('addCard').onsubmit = e => {
   if (!t) return i.focus();
   i.value = '';
   if (matchMedia('(pointer:fine)').matches) i.focus(); // ready for the next one, without popping up a phone's keyboard
-  change({ ...app.state, cards: { ...app.state.cards, ['c' + uid()]: { t, p: pts.get(), a: area.get(), col: 'todo', at: Date.now() } } });
-  toast('Added to your to-dos.');
+  addCard(t, pts.get(), area.get(), every.get());
+  every.set(false);
 };
+function addCard(t: string, p: number, a: Area, daily: boolean) {
+  change({ ...app.state, cards: { ...app.state.cards, ['c' + uid()]: { t, p, a, col: 'todo', at: Date.now(), ...(daily && { daily }) } } });
+  toast(daily ? 'Added. It comes back every day.' : 'Added to your to-dos.');
+}
+export const newCard = () => openEdit('New to-do', { t: '', p: 3, a: 'health' }, addCard, { card: true, daily: true });
 const modes = [...$('seg').children] as HTMLButtonElement[];
 modes.forEach(b => (b.onclick = () => { view = b.dataset.v!; localStorage.setItem('pathBoard', view); drawBoard(); }));
 
 /** A finished card and its line on the path always match. */
-export function editCard(id: string, ch: Partial<Pick<Card, 't' | 'p' | 'a'>>) {
+export function editCard(id: string, ch: Partial<Pick<Card, 't' | 'p' | 'a'>>, daily?: boolean) {
   const c = app.state.cards[id];
   if (!c) return;
   let s: State = app.state;
   if (c.col === 'done' && c.day && s.days[c.day]) s = editEntry(s, c.day, 'k' + id, ch);
-  change({ ...s, cards: { ...s.cards, [id]: { ...c, ...ch } } });
+  const card: Card = { ...c, ...ch };
+  if (daily) card.daily = true; else if (daily === false) delete card.daily;
+  change({ ...s, cards: { ...s.cards, [id]: card } });
 }
 function removeCard(id: string) {
   const { [id]: gone, ...cards } = app.state.cards;
@@ -41,7 +48,7 @@ function removeCard(id: string) {
 }
 function openCard(id: string) {
   const c = app.state.cards[id];
-  if (c) openEdit('Change this card', c, (t, p, a) => editCard(id, { t, p, a }), { card: true, del: () => removeCard(id),
+  if (c) openEdit('Change this card', c, (t, p, a, daily) => editCard(id, { t, p, a }, daily), { card: true, daily: true, del: () => removeCard(id),
     back: c.col === 'todo' ? undefined : () => move(id, c.col === 'done' ? 'doing' : 'todo') });
 }
 export function changeButton(id: string, name: string) {
@@ -54,6 +61,7 @@ function cardView([id, c]: [string, Card]) {
   w.dataset.id = id; b.lang = 'en';
   if (c.col === 'doing' && view === 'area') b.append(el('em', '', 'Doing'));
   if (c.col === 'done' && view === 'area') b.append(el('em', '', '✓ Done'));
+  if (c.daily) b.append(el('em', 'every', 'Every day'));
   b.append(el('span', '', c.t), el('b', 'plus', c.p > 5 ? `${signed(c.p)} ${importance(c.p)}` : signed(c.p)));
   b.onclick = () => openCard(id);
   w.append(b);

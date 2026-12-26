@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addEntry, cardsIn, dateKey, dayOf, daySum, defaults, editDay, level, moveCard, removeEntry, shiftDay, stageIndex, total, type Area, type State, dayPercent, emptyDay, importance } from '../src/core/model';
+import { addEntry, cardsIn, dateKey, dayOf, daySum, defaults, editDay, level, moveCard, removeEntry, shiftDay, stageIndex, total, type Area, type State, dayPercent, emptyDay, importance, dailyCount, freshDay, todosForToday } from '../src/core/model';
 
 const T = '2026-12-24';
 const fresh = (start = 0): State => ({ days: {}, cards: {}, me: { ...defaults(), start } });
@@ -95,4 +95,34 @@ it('puts the most important to-dos first, then the oldest', () => {
   expect(cardsIn(s, 'todo', T).map(([id]) => id)).toEqual(['c2', 'c4', 'c1', 'c3']);
   expect(total(moveCard(s, 'c2', 'done', T, 9)!)).toBe(10);
   expect([20, 10, 8, 4, 2].map(importance)).toEqual(['Must do', 'Must do', 'Should do', 'Normal', 'Small']);
+});
+
+describe('every-day to-dos', () => {
+  const NEXT = shiftDay(T, 1), noon = new Date(2026, 11, 24, 12).getTime();
+  const daily = () => { const s = withCards(2); return { ...s, cards: { ...s.cards, c1: { ...s.cards.c1, daily: true } } } as State; };
+  it('come back the next day, keep yesterday\'s points and pay again', () => {
+    const done = moveCard(daily(), 'c1', 'done', T, noon)!;
+    expect(freshDay(done, T)).toBe(done);
+    expect(dailyCount(done, T)).toEqual({ all: 1, done: 1 });
+    const next = freshDay(done, NEXT);
+    expect(next.cards.c1).toMatchObject({ col: 'todo', daily: true });
+    expect(next.cards.c1.day).toBeUndefined();
+    expect(total(next)).toBe(4);
+    const again = moveCard(next, 'c1', 'done', NEXT, noon + 864e5)!;
+    expect(total(again)).toBe(8);
+    expect(total(moveCard(again, 'c1', 'todo', NEXT, noon + 864e5)!)).toBe(4);
+    expect(dayOf(again, T).entries).toHaveLength(1);
+  });
+  it('leave Doing overnight, and one-time to-dos stay put', () => {
+    let s = moveCard(moveCard(daily(), 'c1', 'doing', T, noon)!, 'c2', 'doing', T, noon)!;
+    s = freshDay(s, NEXT);
+    expect([s.cards.c1.col, s.cards.c2.col]).toEqual(['todo', 'doing']);
+    const once = moveCard(withCards(1), 'c1', 'done', T, noon)!;
+    expect(freshDay(once, NEXT)).toBe(once);
+  });
+  it('always show on Today, with others filling up to five', () => {
+    const s = withCards(8), t = todosForToday({ ...s, cards: { ...s.cards, c8: { ...s.cards.c8, daily: true, p: 1 } } }, T);
+    expect(t.show.map(([id]) => id)).toEqual(['c1', 'c2', 'c3', 'c4', 'c8']);
+    expect(t.more).toBe(3);
+  });
 });
